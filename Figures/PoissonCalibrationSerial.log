@@ -1,0 +1,309 @@
+Serial Poisson calibration queue started: 2026-11-18T20:47:16+00:00
+Controller PID=48808; one Julia process at a time; one compute/BLAS thread; nice=10
+START unique / rate_clipped: 2026-11-18T20:47:16+00:00; log=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/calibration.log
+Data/2026_mollyData/Results/ancestral/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/ancestral/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/subclonal/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/subclonal/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/unique/nb2_rate_dispersion_clipped_calibrated_q0.05_c1.345_d2.5_B1999.jld2: OK
+Data/2026_mollyData/Results/unique/poisson_ols_raw_q0.05.jld2: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Data/2026_mollyData/Scripts/clippingDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/CNA-chrSize_correlation.jl: OK
+Data/2026_mollyData/Scripts/cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/cnaDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulationPlots.jl: OK
+Data/2026_mollyData/Scripts/compareCNAAnalyses.jl: OK
+Data/2026_mollyData/Scripts/nb2MLE.jl: OK
+Data/2026_mollyData/Scripts/robustNB2.jl: OK
+Data/2026_mollyData/Scripts/robustPoisson.jl: OK
+Data/2026_mollyData/Scripts/runCNACalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/test_cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/test_cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/test_robustPoisson.jl: OK
+Data/2026_mollyData/all_samples_fold_change_heatmap_long.csv: OK
+Data/2026_mollyData/ancestral_small_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/subclonal_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/Unique_CNA_prop_values_per_chrom.csv: OK
+Data/2026_mollyData/hg38_chrom_sizes.tsv: OK
+Project.toml: OK
+Manifest.toml: OK
+Serial Poisson calibration queue started: 2026-11-18T21:32:53+00:00
+Controller PID=60527; one Julia process at a time; one compute/BLAS thread; nice=10
+START unique / rate_clipped: 2026-11-18T21:32:53+00:00; log=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/calibration.log
+DONE unique / rate_clipped: 2026-11-18T21:33:24+00:00
+START unique / joint_mle: 2026-11-18T21:33:24+00:00; log=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson_mle/calibration.log
+Data/2026_mollyData/Results/ancestral/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/ancestral/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/subclonal/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/subclonal/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/unique/nb2_rate_dispersion_clipped_calibrated_q0.05_c1.345_d2.5_B1999.jld2: OK
+Data/2026_mollyData/Results/unique/poisson_ols_raw_q0.05.jld2: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Data/2026_mollyData/Scripts/clippingDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/CNA-chrSize_correlation.jl: OK
+Data/2026_mollyData/Scripts/cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/cnaDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulationPlots.jl: OK
+Data/2026_mollyData/Scripts/compareCNAAnalyses.jl: OK
+Data/2026_mollyData/Scripts/nb2MLE.jl: OK
+Data/2026_mollyData/Scripts/robustNB2.jl: OK
+Data/2026_mollyData/Scripts/robustPoisson.jl: OK
+Data/2026_mollyData/Scripts/runCNACalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/test_cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/test_cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/test_robustPoisson.jl: OK
+Data/2026_mollyData/all_samples_fold_change_heatmap_long.csv: OK
+Data/2026_mollyData/ancestral_small_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/subclonal_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/Unique_CNA_prop_values_per_chrom.csv: OK
+Data/2026_mollyData/hg38_chrom_sizes.tsv: OK
+Project.toml: OK
+Manifest.toml: OK
+Serial Poisson calibration queue started: 2026-11-18T21:35:43+00:00
+Controller PID=61189; one Julia process at a time; one compute/BLAS thread; nice=10
+START unique / rate_clipped: 2026-11-18T21:35:43+00:00; log=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/calibration.log
+Worker exit=0 for unique / rate_clipped
+DONE unique / rate_clipped: 2026-11-18T21:36:08+00:00
+START unique / joint_mle: 2026-11-18T21:36:08+00:00; log=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson_mle/calibration.log
+Worker exit=0 for unique / joint_mle
+DONE unique / joint_mle: 2026-11-18T21:37:23+00:00
+START subclonal / rate_clipped: 2026-11-18T21:37:23+00:00; log=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Figures/2026_mollyData/subclonal/ChromosomeCalibration/poisson/calibration.log
+FAILED subclonal / rate_clipped: exit=1 at 2026-11-18T21:37:30+00:00; see /Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Figures/2026_mollyData/subclonal/ChromosomeCalibration/poisson/calibration.log
+Data/2026_mollyData/Results/ancestral/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/ancestral/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/subclonal/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/subclonal/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/unique/nb2_rate_dispersion_clipped_calibrated_q0.05_c1.345_d2.5_B1999.jld2: OK
+Data/2026_mollyData/Results/unique/poisson_ols_raw_q0.05.jld2: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Data/2026_mollyData/Scripts/clippingDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/CNA-chrSize_correlation.jl: OK
+Data/2026_mollyData/Scripts/cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/cnaDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulationPlots.jl: OK
+Data/2026_mollyData/Scripts/compareCNAAnalyses.jl: OK
+Data/2026_mollyData/Scripts/nb2MLE.jl: OK
+Data/2026_mollyData/Scripts/robustNB2.jl: OK
+Data/2026_mollyData/Scripts/robustPoisson.jl: OK
+Data/2026_mollyData/Scripts/runCNACalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/test_cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/test_cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/test_robustPoisson.jl: OK
+Data/2026_mollyData/all_samples_fold_change_heatmap_long.csv: OK
+Data/2026_mollyData/ancestral_small_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/subclonal_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/Unique_CNA_prop_values_per_chrom.csv: OK
+Data/2026_mollyData/hg38_chrom_sizes.tsv: OK
+Project.toml: OK
+Manifest.toml: OK
+Remaining four selections, one serial Julia process: 2026-11-18T21:43:11+00:00
+Serial worker PID=62846; Julia 1.12.5; compute threads=1; BLAS threads=1
+Loading modules at 2026-11-18T21:43:12.243
+START subclonal / rate_clipped at 2026-11-18T21:43:15.282
+DONE subclonal / rate_clipped at 2026-11-18T21:55:25.527
+START subclonal / joint_mle at 2026-11-18T21:55:25.783
+Serial worker failed at 2026-11-18T21:55:31.913
+SystemError: flush: Operation timed out
+Stacktrace:
+  [1] systemerror(p::String, errno::Int32; extrainfo::Nothing)
+    @ Base ./error.jl:186
+  [2] systemerror
+    @ ./error.jl:185 [inlined]
+  [3] flush(s::IOStream)
+    @ Base ./iostream.jl:91
+  [4] calibrateCNAChromosomes(df::DataFrame; models::Symbol, nSim::Int64, seed::Int64, q::Float64, fitOptions::@NamedTuple{c::Float64, dispersionC::Float64}, targets::Nothing, checkpoint::String, checkpointEvery::Int64, progressEvery::Int64, mcCoverage::Float64, simulate::Bool, assessment::Symbol)
+    @ Main.CNACalibration ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaCalibration.jl:375
+  [5] calibrateCNAChromosomes
+    @ ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaCalibration.jl:141 [inlined]
+  [6] runCalibration(dataset::Symbol; model::Symbol, fitting::Symbol, nSim::Int64, seed::Int64, q::Float64, fitOptions::@NamedTuple{c::Float64, dispersionC::Float64}, checkpoint::String, df::DataFrame, root::String, progressEvery::Int64)
+    @ Main.CNAAnalysis ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaAnalysis.jl:233
+  [7] runCalibration
+    @ ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaAnalysis.jl:226 [inlined]
+  [8] runSelection(root::String, dataset::Symbol, fitting::Symbol)
+    @ Main /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:27
+  [9] (::var"#8#9"{Symbol, Symbol})()
+    @ Main /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:99
+ [10] (::Base.RedirectStdStream)(thunk::var"#8#9"{Symbol, Symbol}, stream::IOStream)
+    @ Base ./stream.jl:1464
+ [11] (::Base.RedirectStdStream)(thunk::var"#6#7"{IOStream, Symbol, Symbol}, stream::IOStream)
+    @ Base ./stream.jl:1457
+ [12] open(::var"#4#5"{Symbol, Symbol}, ::String, ::Vararg{String}; kwargs::@Kwargs{})
+    @ Base ./io.jl:407
+ [13] top-level scope
+    @ /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:96
+ [14] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [15] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [16] _start()
+    @ Base ./client.jl:550
+ERROR: LoadError: SystemError: flush: Operation timed out
+Stacktrace:
+  [1] systemerror(p::String, errno::Int32; extrainfo::Nothing)
+    @ Base ./error.jl:186
+  [2] systemerror
+    @ ./error.jl:185 [inlined]
+  [3] flush(s::IOStream)
+    @ Base ./iostream.jl:91
+  [4] calibrateCNAChromosomes(df::DataFrame; models::Symbol, nSim::Int64, seed::Int64, q::Float64, fitOptions::@NamedTuple{c::Float64, dispersionC::Float64}, targets::Nothing, checkpoint::String, checkpointEvery::Int64, progressEvery::Int64, mcCoverage::Float64, simulate::Bool, assessment::Symbol)
+    @ Main.CNACalibration ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaCalibration.jl:375
+  [5] calibrateCNAChromosomes
+    @ ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaCalibration.jl:141 [inlined]
+  [6] runCalibration(dataset::Symbol; model::Symbol, fitting::Symbol, nSim::Int64, seed::Int64, q::Float64, fitOptions::@NamedTuple{c::Float64, dispersionC::Float64}, checkpoint::String, df::DataFrame, root::String, progressEvery::Int64)
+    @ Main.CNAAnalysis ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaAnalysis.jl:233
+  [7] runCalibration
+    @ ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaAnalysis.jl:226 [inlined]
+  [8] runSelection(root::String, dataset::Symbol, fitting::Symbol)
+    @ Main /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:27
+  [9] (::var"#8#9"{Symbol, Symbol})()
+    @ Main /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:99
+ [10] (::Base.RedirectStdStream)(thunk::var"#8#9"{Symbol, Symbol}, stream::IOStream)
+    @ Base ./stream.jl:1464
+ [11] (::Base.RedirectStdStream)(thunk::var"#6#7"{IOStream, Symbol, Symbol}, stream::IOStream)
+    @ Base ./stream.jl:1457
+ [12] open(::var"#4#5"{Symbol, Symbol}, ::String, ::Vararg{String}; kwargs::@Kwargs{})
+    @ Base ./io.jl:407
+ [13] top-level scope
+    @ /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:96
+ [14] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [15] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [16] _start()
+    @ Base ./client.jl:550
+in expression starting at /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_remaining_20261118.jl:89
+Serial worker FAILED: exit=1 at 2026-11-18T21:55:33+00:00
+
+--- Completion from locally staged serial run ---
+Data/2026_mollyData/Results/ancestral/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/ancestral/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/subclonal/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/subclonal/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/unique/nb2_rate_dispersion_clipped_calibrated_q0.05_c1.345_d2.5_B1999.jld2: OK
+Data/2026_mollyData/Results/unique/poisson_ols_raw_q0.05.jld2: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Data/2026_mollyData/Scripts/clippingDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/CNA-chrSize_correlation.jl: OK
+Data/2026_mollyData/Scripts/cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/cnaDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulationPlots.jl: OK
+Data/2026_mollyData/Scripts/compareCNAAnalyses.jl: OK
+Data/2026_mollyData/Scripts/nb2MLE.jl: OK
+Data/2026_mollyData/Scripts/robustNB2.jl: OK
+Data/2026_mollyData/Scripts/robustPoisson.jl: OK
+Data/2026_mollyData/Scripts/runCNACalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/test_cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/test_cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/test_robustPoisson.jl: OK
+Data/2026_mollyData/all_samples_fold_change_heatmap_long.csv: OK
+Data/2026_mollyData/ancestral_small_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/subclonal_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/Unique_CNA_prop_values_per_chrom.csv: OK
+Data/2026_mollyData/hg38_chrom_sizes.tsv: OK
+Project.toml: OK
+Manifest.toml: OK
+Remaining three selections, one serial Julia process, local live writes: 2026-11-18T22:01:24+00:00
+Serial worker PID=80889; Julia 1.12.5; compute threads=1; BLAS threads=1
+Loading modules at 2026-11-18T22:01:24.928
+START subclonal / joint_mle at 2026-11-18T22:01:27.741
+DONE subclonal / joint_mle at 2026-11-18T22:02:33.934
+START ancestral / rate_clipped at 2026-11-18T22:02:34.121
+DONE ancestral / rate_clipped at 2026-11-18T22:13:37.981
+START ancestral / joint_mle at 2026-11-18T22:13:38.173
+DONE ancestral / joint_mle at 2026-11-18T22:14:29.628
+FINAL VERIFIED unique / rate_clipped; rows=2001; populations=87; outliers=172; missing=0
+FINAL VERIFIED unique / joint_mle; rows=2001; populations=87; outliers=173; missing=0
+FINAL VERIFIED subclonal / rate_clipped; rows=2001; populations=87; outliers=870; missing=3
+FINAL VERIFIED subclonal / joint_mle; rows=2001; populations=87; outliers=923; missing=3
+FINAL VERIFIED ancestral / rate_clipped; rows=2001; populations=87; outliers=568; missing=0
+FINAL VERIFIED ancestral / joint_mle; rows=2001; populations=87; outliers=974; missing=0
+Serial worker exit=0
+Data/2026_mollyData/Results/ancestral/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/ancestral/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/subclonal/nb2_rate_dispersion_clipped_raw_q0.05_c1.345_d2.5.jld2: OK
+Data/2026_mollyData/Results/subclonal/poisson_rate_clipped_raw_q0.05_c1.345.jld2: OK
+Data/2026_mollyData/Results/unique/nb2_rate_dispersion_clipped_calibrated_q0.05_c1.345_d2.5_B1999.jld2: OK
+Data/2026_mollyData/Results/unique/poisson_ols_raw_q0.05.jld2: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/checkpoint.bin: OK
+Figures/2026_mollyData/ancestral/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/subclonal/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Figures/2026_mollyData/unique/ChromosomeCalibration/ChromosomeCalibration.csv: OK
+Data/2026_mollyData/Scripts/clippingDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/CNA-chrSize_correlation.jl: OK
+Data/2026_mollyData/Scripts/cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/cnaDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyAnalysis.jl: OK
+Data/2026_mollyData/Scripts/cnaLegacyDiagnostics.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/cnaSimulationPlots.jl: OK
+Data/2026_mollyData/Scripts/compareCNAAnalyses.jl: OK
+Data/2026_mollyData/Scripts/nb2MLE.jl: OK
+Data/2026_mollyData/Scripts/robustNB2.jl: OK
+Data/2026_mollyData/Scripts/robustPoisson.jl: OK
+Data/2026_mollyData/Scripts/runCNACalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaAnalysis.jl: OK
+Data/2026_mollyData/Scripts/test_cnaBackgrounds.jl: OK
+Data/2026_mollyData/Scripts/test_cnaCalibration.jl: OK
+Data/2026_mollyData/Scripts/test_cnaSimulation.jl: OK
+Data/2026_mollyData/Scripts/test_robustPoisson.jl: OK
+Data/2026_mollyData/all_samples_fold_change_heatmap_long.csv: OK
+Data/2026_mollyData/ancestral_small_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/subclonal_CNA_values_per_chrom.csv: OK
+Data/2026_mollyData/Unique_CNA_prop_values_per_chrom.csv: OK
+Data/2026_mollyData/hg38_chrom_sizes.tsv: OK
+Project.toml: OK
+Manifest.toml: OK
+All six calibrations verified and saved: 2026-11-18T22:14:33+00:00

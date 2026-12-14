@@ -1,0 +1,19 @@
+Launching subclonal calibration 2026-10-08T12:04:51.714614+01:00
+Loading calibration dependencies at 2026-10-08T12:04:52.688
+ERROR: LoadError: UndefVarError: `CNABackgrounds` not defined in `Main`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaCalibration.jl:7
+ [2] include(mapexpr::Function, mod::Module, _path::String)
+   @ Base ./Base.jl:307
+ [3] top-level scope
+   @ ~/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/runCNACalibration.jl:10
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [6] _start()
+   @ Base ./client.jl:550
+in expression starting at /Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaCalibration.jl:1
+in expression starting at /Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Scripts/runCNACalibration.jl:10

@@ -1,0 +1,558 @@
+Started unique / rate_clipped at 2026-11-18T20:47:16.652; PID=48816
+Julia 1.12.5; project=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Project.toml; compute threads=1; BLAS threads=1
+Rows=2001; populations=87; replicates=1999; seed=2026; q=0.05; assessment=full; fit options=(c = 1.345, dispersionC = 2.5); checkpoint=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/checkpoint.bin
+┌ Info: Calibration started/resumed
+│   models = 1-element Vector{Symbol}: …
+│   targets = 2001
+│   replicates_per_target = 1999
+└   completed_replicates = 0
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 75
+│   chrom = :chr14
+│   simulation = 1867
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 180
+│   chrom = :chr6
+│   simulation = 1801
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 284
+│   chrom = :chr16
+│   simulation = 1030
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 392
+│   chrom = :chr1
+│   simulation = 1958
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 479
+│   chrom = :chr6
+│   simulation = 1334
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 579
+│   chrom = :chr12
+│   simulation = 266
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 688
+│   chrom = :chr8
+│   simulation = 1292
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 781
+│   chrom = :chr9
+│   simulation = 1035
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 895
+│   chrom = :chr8
+│   simulation = 1214
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 977
+│   chrom = :chr19
+│   simulation = 1887
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1000
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1079
+│   chrom = :chr8
+│   simulation = 1767
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1191
+│   chrom = :chr5
+│   simulation = 674
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1384
+│   chrom = :chr12
+│   simulation = 1563
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1483
+│   chrom = :chr19
+│   simulation = 1714
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1579
+│   chrom = :chr22
+│   simulation = 343
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1679
+│   chrom = :chrX
+│   simulation = 942
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1780
+│   chrom = :chr17
+│   simulation = 249
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1879
+│   chrom = :chr3
+│   simulation = 1018
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   row = 1981
+│   chrom = :chr11
+│   simulation = 1029
+└   total = 1999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 2000
+└   total_targets = 2001
+Error encountered while load FileIO.File{FileIO.DataFormat{:JLD2}, String}("/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Data/2026_mollyData/Results/unique/poisson_rate_clipped_calibrated_q0.05_c1.345_B1999.jld2").
+
+Fatal error:
+ERROR: LoadError: InvalidDataException: Did not find a Superblock.
+Stacktrace:
+  [1] jldopen(fname::String, wr::Bool, create::Bool, truncate::Bool, iotype::Type{JLD2.MmapIO}; fallback::Type{IOStream}, compress::Bool, mmaparrays::Bool, typemap::Function, parallel_read::Bool, plain::Bool)
+    @ JLD2 ~/.julia/packages/JLD2/rm5a0/src/JLD2.jl:242
+  [2] jldopen
+    @ ~/.julia/packages/JLD2/rm5a0/src/JLD2.jl:174 [inlined]
+  [3] #jldopen#14
+    @ ~/.julia/packages/JLD2/rm5a0/src/JLD2.jl:296 [inlined]
+  [4] jldopen
+    @ ~/.julia/packages/JLD2/rm5a0/src/JLD2.jl:290 [inlined]
+  [5] fileio_load(f::FileIO.File{FileIO.DataFormat{:JLD2}, String}; nested::Bool, kwargs::@Kwargs{})
+    @ JLD2 ~/.julia/packages/JLD2/rm5a0/src/fileio.jl:38
+  [6] fileio_load(f::FileIO.File{FileIO.DataFormat{:JLD2}, String})
+    @ JLD2 ~/.julia/packages/JLD2/rm5a0/src/fileio.jl:37
+  [7] action(::Symbol, ::Vector{Union{Base.PkgId, Module}}, ::FileIO.Formatted; options::@Kwargs{})
+    @ FileIO ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:219
+  [8] action
+    @ ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:196 [inlined]
+  [9] action
+    @ ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:185 [inlined]
+ [10] load(::String; options::@Kwargs{})
+    @ FileIO ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:113
+ [11] load
+    @ ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:109 [inlined]
+ [12] loadCNAResults(path::String)
+    @ Main.CNAAnalysis ~/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaAnalysis.jl:264
+ [13] top-level scope
+    @ /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_worker_20261118.jl:63
+Stacktrace:
+  [1] handle_error(e::JLD2.InvalidDataException, q::Base.PkgId, bt::Vector{Union{Ptr{Nothing}, Base.InterpreterIP}})
+    @ FileIO ~/.julia/packages/FileIO/ZlWq2/src/error_handling.jl:75
+  [2] handle_exceptions(exceptions::Vector{Tuple{Any, Union{Base.PkgId, Module}, Vector}}, action::String)
+    @ FileIO ~/.julia/packages/FileIO/ZlWq2/src/error_handling.jl:66
+  [3] action(::Symbol, ::Vector{Union{Base.PkgId, Module}}, ::FileIO.Formatted; options::@Kwargs{})
+    @ FileIO ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:228
+  [4] action
+    @ ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:196 [inlined]
+  [5] action
+    @ ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:185 [inlined]
+  [6] load(::String; options::@Kwargs{})
+    @ FileIO ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:113
+  [7] load
+    @ ~/.julia/packages/FileIO/ZlWq2/src/loadsave.jl:109 [inlined]
+  [8] loadCNAResults(path::String)
+    @ Main.CNAAnalysis ~/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Data/2026_mollyData/Scripts/cnaAnalysis.jl:264
+  [9] top-level scope
+    @ /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_worker_20261118.jl:63
+ [10] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [11] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [12] _start()
+    @ Base ./client.jl:550
+in expression starting at /private/var/folders/02/_s4gvm7s4q3fb8qktpmmq38w0000gp/T/opencode/molly_poisson_worker_20261118.jl:63
+Started unique / rate_clipped at 2026-11-18T21:27:57.406; PID=59199
+Julia 1.12.5; project=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Project.toml; compute threads=1; BLAS threads=1
+Rows=2001; populations=87; replicates=1999; seed=2026; q=0.05; assessment=full; fit options=(c = 1.345, dispersionC = 2.5); checkpoint=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/checkpoint.bin
+┌ Info: Calibration started/resumed
+│   models = 1-element Vector{Symbol}: …
+│   targets = 2001
+│   replicates_per_target = 1999
+└   completed_replicates = 3999999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1000
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 2000
+└   total_targets = 2001
+Status summary:
+1×2 DataFrame
+ Row │ calibration_status  targets
+     │ Symbol              Int64
+─────┼─────────────────────────────
+   1 │ calibrated             2001
+Outliers=172; unavailable p-values=0
+Verified checkpoint reload, CSV scores, and JLD2 round trip.
+CSV=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/ChromosomeCalibration.csv
+JLD2=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Data/2026_mollyData/Results/unique/poisson_rate_clipped_calibrated_q0.05_c1.345_B1999.jld2
+Completed unique / rate_clipped at 2026-11-18T21:28:27.713
+Started unique / rate_clipped at 2026-11-18T21:32:54.207; PID=60536
+Julia 1.12.5; project=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Project.toml; compute threads=1; BLAS threads=1
+Rows=2001; populations=87; replicates=1999; seed=2026; q=0.05; assessment=full; fit options=(c = 1.345, dispersionC = 2.5); checkpoint=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/checkpoint.bin
+┌ Info: Calibration started/resumed
+│   models = 1-element Vector{Symbol}: …
+│   targets = 2001
+│   replicates_per_target = 1999
+└   completed_replicates = 3999999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1000
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 2000
+└   total_targets = 2001
+Status summary:
+1×2 DataFrame
+ Row │ calibration_status  targets
+     │ Symbol              Int64
+─────┼─────────────────────────────
+   1 │ calibrated             2001
+Outliers=172; unavailable p-values=0
+Verified checkpoint reload, CSV scores, and JLD2 round trip.
+CSV=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/ChromosomeCalibration.csv
+JLD2=/Users/ahw774/OneDrive - Queen Mary, University of London/GitHub/AudreyData/Data/2026_mollyData/Results/unique/poisson_rate_clipped_calibrated_q0.05_c1.345_B1999.jld2
+Completed unique / rate_clipped at 2026-11-18T21:33:24.012
+Started unique / rate_clipped at 2026-11-18T21:35:43.534; PID=61196
+Julia 1.12.5; project=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Project.toml; compute threads=1; BLAS threads=1
+Loading analysis modules at 2026-11-18T21:35:43.656
+Analysis modules loaded at 2026-11-18T21:35:46.299
+Rows=2001; populations=87; replicates=1999; seed=2026; q=0.05; assessment=full; fit options=(c = 1.345, dispersionC = 2.5); checkpoint=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/checkpoint.bin
+┌ Info: Calibration started/resumed
+│   models = 1-element Vector{Symbol}: …
+│   targets = 2001
+│   replicates_per_target = 1999
+└   completed_replicates = 3999999
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1000
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1100
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1200
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1300
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1400
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1500
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1600
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1700
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1800
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 1900
+└   total_targets = 2001
+┌ Info: Chromosome calibration
+│   model = :poisson
+│   completed_targets = 2000
+└   total_targets = 2001
+Status summary:
+1×2 DataFrame
+ Row │ calibration_status  targets
+     │ Symbol              Int64
+─────┼─────────────────────────────
+   1 │ calibrated             2001
+Outliers=172; unavailable p-values=0
+Verified checkpoint reload, CSV scores, and JLD2 round trip.
+CSV=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Figures/2026_mollyData/unique/ChromosomeCalibration/poisson/ChromosomeCalibration.csv
+JLD2=/Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/AudreyData/Data/2026_mollyData/Results/unique/poisson_rate_clipped_calibrated_q0.05_c1.345_B1999.jld2
+Completed unique / rate_clipped at 2026-11-18T21:36:08.828
