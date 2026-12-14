@@ -1,8 +1,8 @@
 # Does CNA accumulation fit a length-dependent Poisson model?
 
-For each clone (`cell_line`, `cell_population`) in each dataset, ask: **given its total number of CNAs, are its chromosome counts unusually far from, or unusually close to, their length-based expectations?**
+For each clone (`cell_line`, `cell_population` in humans; `cell_line`, `treatment`, `cell_population` in mice) in each dataset, ask: **given its total number of CNAs, are its chromosome counts unusually far from, or unusually close to, their length-based expectations?**
 
-**Null model.** The `total` count $Y_i$ on chromosome $i$ is independently Poisson with mean $\lambda l_i$, where $l_i$ is its length in base pairs and $\lambda$ is the clone-specific rate. Conditional on the observed total $N=\sum_i Y_i$, the counts across the 23 chromosomes are multinomial with probabilities $p_i=l_i/\sum_j l_j$. Conditioning removes the unknown rate: the expected count on chromosome $i$ is $E_i=Np_i$.
+**Null model.** The `total` count $Y_i$ on chromosome $i$ is independently Poisson with mean $\lambda l_i$, where $l_i$ is its length in base pairs and $\lambda$ is the clone-specific rate. Conditional on the observed total $N=\sum_i Y_i$, the counts across the autosomes and chrX (23 chromosomes with hg38 lengths for humans, 20 with mm39 lengths for mice) are multinomial with probabilities $p_i=l_i/\sum_j l_j$. Conditioning removes the unknown rate: the expected count on chromosome $i$ is $E_i=Np_i$.
 
 **Proposed test (one per clone):**
 

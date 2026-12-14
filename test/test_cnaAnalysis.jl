@@ -42,6 +42,63 @@ dfFixture = DataFrame(cell_line=repeat([:clone, :zero], inner=6),
     @test_throws ArgumentError CNAAnalysis.configurationFor(:unknown, :unclipped)
 end
 
+# @h1 Sources and treatment identity =========================
+
+@testset "Human and mouse chromosome inputs" begin
+    for dataset in (:unique, :subclonal, :ancestral)
+        human = CNAAnalysis.loadCNAData(dataset)
+        mouse = CNAAnalysis.loadCNAData(dataset; source=:mouse)
+        @test nrow(human) == 87 * 23
+        @test only(unique(human.chrom_size[human.chrom .== :chr1])) == 248956422
+        @test nrow(mouse) == 19 * 20
+        @test only(unique(mouse.chrom_size[mouse.chrom .== :chr1])) == 195154279
+        @test only(unique(mouse.chrom_size[mouse.chrom .== :chrX])) == 169476592
+        @test length(groupby(mouse, [:cell_line, :treatment])) == 5
+        @test allunique(select(mouse, :cell_line, :treatment, :cell_population, :chrom))
+    end
+    @test_throws ArgumentError CNAAnalysis.loadCNAData(:unique; source=:patient)
+end
+
+@testset "Treatment separates mouse fits, allocation tests and saved outputs" begin
+    mouse = CNAAnalysis.loadCNAData(:unique; source=:mouse)
+    line_rid = mouse.cell_line .== Symbol("60577_cell_line")
+    parent_rid = line_rid .& (mouse.cell_population .== :parent)
+    parents = mouse[parent_rid, :]
+    @test nrow(CNABackgrounds.RobustPoisson.robustPoissonBackground(parents).clones) == 2
+    @test nrow(CNABackgrounds.RobustNB2.robustNB2Background(parents).clones) == 2
+    clone = CNAAnalysis.analyseCNA(; source=:mouse, model=:poisson, fitting=:joint_mle, bootstrapped=false)
+    @test nrow(clone.clones) == 19
+    @test all(==(20), clone.clones.n_chromosomes)
+    @test clone.settings.assembly == :mm39
+    @test clone.chromosomes.treatment == mouse.treatment
+    pooled = CNAAnalysis.analyseCNA(; source=:mouse, background=:cell_line, fitting=:unclipped,
+                                     bootstrapped=false)
+    @test nrow(pooled.clones) == 5
+    @test all(==(79), pooled.chromosomes.reference_count_loo[line_rid])
+    @test allunique(pooled.clones.display_name)
+    allocation = CNAAnalysis.analysePoissonAccumulation(parents; source=:mouse, dataset=:unique, nSim=3)
+    @test allocation.clones.CNA_total == [201, 152]
+    @test allocation.clones.treatment == unique(parents.treatment)
+    @test_throws ArgumentError CNAAnalysis.analysePoissonAccumulation(parents[2:end, :];
+        source=:mouse, dataset=:unique, nSim=3)
+    @test_throws ArgumentError CNAAnalysis.analyseCNA(; df=parents, bootstrapped=false)
+    mktempdir() do root
+        paths_id = [CNAAnalysis.saveCNAResults(result; root) for result in (clone, pooled)]
+        @test dirname(first(paths_id)) == joinpath(root, "Data", "Results", "mouse", "unique")
+        @test nrow(CNAAnalysis.compareCNAResults(paths_id).clones) == 24
+        selection = (; source=:mouse, model=:poisson, fitting=:joint_mle, background=:cell_line,
+                      df=parents, nSim=2, root)
+        run = CNAAnalysis.runCalibration(:unique; selection..., progressEvery=0)
+        @test allunique(select(run.scores, :treatment, :chrom))
+        calibrated = CNAAnalysis.analyseCNA(; selection...)
+        @test calibrated.settings.calibrationPath == CNAAnalysis.checkpointPath(:unique, :poisson_mle;
+            source=:mouse, background=:cell_line, root)
+        @test !ispath(CNAAnalysis.checkpointPath(:unique, :poisson_mle; background=:cell_line, root))
+        @test calibrated.chromosomes.expected == clone.chromosomes.expected[parent_rid]
+        @test run.chromosomes.poisson_mle_expected == calibrated.chromosomes.expected
+    end
+end
+
 # @h1 Pooled cell-line backgrounds ==========================
 @testset "Native pooled fits preserve observation identities and rowwise LOO" begin
     dfPooled = vcat(dfFixture, dfFixture)
@@ -123,9 +180,7 @@ end
             model=:poisson, fitting=:unclipped, bootstrapped=false)
         cloneName = CNAAnalysis.resultName(cloneResult.settings)
         @test CNAAnalysis.resultName(pooledResult.settings) == cloneName * "_cell_line"
-        oldSettings = Base.structdiff(cloneResult.settings, (; background=:clone))
-        @test CNAAnalysis.resultName(oldSettings) == cloneName
-        historicalSettings = Base.structdiff(oldSettings, (; fitRevision=CNACalibration.fitRevision))
+        historicalSettings = (; cloneResult.settings..., fitRevision=nothing)
         @test cloneName == "fit_v$(CNACalibration.fitRevision)_" * CNAAnalysis.resultName(historicalSettings)
         clonePath = CNAAnalysis.saveCNAResults(cloneResult; root=directory)
         pooledPath = CNAAnalysis.saveCNAResults(pooledResult; root=directory)
@@ -147,12 +202,12 @@ end
     dfPooled.cell_population[4:6] .= :B6
     dfPooled.total .= [2, 4, 6, 3, 5, 7]
     mktempdir() do directory
-        legacyPath = joinpath(directory, "Figures", "unique", "ChromosomeCalibration", "checkpoint.bin")
-        pooledPath = joinpath(directory, "Figures", "unique", "ChromosomeCalibration",
+        legacyPath = joinpath(directory, "Figures", "human", "unique", "ChromosomeCalibration", "checkpoint.bin")
+        pooledPath = joinpath(directory, "Figures", "human", "unique", "ChromosomeCalibration",
             "fit_v$(CNACalibration.fitRevision)", "cell_line", "nb2", "checkpoint.bin")
         @test CNAAnalysis.checkpointPath(:unique, :nb2; root=directory, background=:cell_line) == pooledPath
         @test CNAAnalysis.checkpointPath(:unique, :nb2; root=directory) ==
-            joinpath(directory, "Figures", "unique", "ChromosomeCalibration",
+            joinpath(directory, "Figures", "human", "unique", "ChromosomeCalibration",
                      "fit_v$(CNACalibration.fitRevision)", "nb2", "checkpoint.bin")
         mkpath(dirname(legacyPath))
         historicalCSV = joinpath(dirname(legacyPath), "ChromosomeCalibration.csv")
@@ -305,7 +360,7 @@ end
 @testset "Conditional allocation cache reuse and input identity" begin
     mktempdir() do root
         dataDir = mkpath(joinpath(root, "Data"))
-        csv = joinpath(dataDir, CNAAnalysis.dataFiles.unique)
+        csv = joinpath(dataDir, CNAAnalysis.sourceConfig(:human).files.unique)
         sizes = joinpath(dataDir, "hg38_chrom_sizes.tsv")
         _chr = vcat(["chr$i" for i in 1:22], "chrX")
         write(csv, "cell_line,cell_population,chrom,total,display_name\n" *
@@ -317,7 +372,7 @@ end
         dfInput.total[end] = 0
         @test_throws ArgumentError CNAAnalysis.analysePoissonAccumulation(dfInput[1:end-1, :];
                                                                           dataset=:unique, nSim=9)
-        directory = joinpath(dataDir, "Results", "unique", "PoissonAccumulation")
+        directory = joinpath(dataDir, "Results", "human", "unique", "PoissonAccumulation")
         path = only(readdir(directory; join=true))
         before = stat(path)
         loaded = @test_logs (:info, "Loaded saved Poisson accumulation test") runTest()
@@ -334,12 +389,11 @@ end
         @test length(readdir(directory)) == 5
         @test isequal(CNAAnalysis.loadCNAResults(path), firstRun)
 
-        legacy = (chromosomes=rename(firstRun.chromosomes, :chi2_contribution => :pearson_contribution),
-                  clones=rename(firstRun.clones, :chi2 => :pearson),
-                  settings=(; firstRun.settings..., method=:conditional_poisson_pearson))
-        legacyPath = CNAAnalysis.saveCNAResults(legacy; path=joinpath(root, "legacy.jld2"))
-        legacyHash = sha256(read(legacyPath))
-        @test isequal(CNAAnalysis.loadCNAResults(legacyPath), firstRun)
-        @test sha256(read(legacyPath)) == legacyHash
+        for path in CNAAnalysis.inputPaths(:mouse, :unique, joinpath(CNAAnalysis.projectRoot, "Data"))
+            cp(path, joinpath(dataDir, basename(path)))
+        end
+        mouse = CNAAnalysis.loadOrRunPoissonAccumulation(:unique; source=:mouse, nSim=9, seed=17, root)
+        @test mouse.settings.assembly == :mm39 && nrow(mouse.clones) == 19
+        @test length(readdir(joinpath(dataDir, "Results", "mouse", "unique", "PoissonAccumulation"))) == 1
     end
 end

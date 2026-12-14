@@ -3,6 +3,7 @@ module CNABackgrounds
 using DataFrames
 using Distributions
 
+include("backgroundKeys.jl")
 include("robustPoisson.jl")
 include("robustNB2.jl")
 
@@ -27,13 +28,6 @@ const modelLabels = (
     nb2_mle="NB2 (joint MLE)",
 )
 backgroundModelLabel(model::Symbol) = getproperty(modelLabels, model)
-
-# @h2 Background grouping -----------------------------------
-function backgroundKeys(background::Symbol)
-    background == :clone && return [:cell_line, :cell_population]
-    background == :cell_line && return [:cell_line]
-    throw(ArgumentError("background must be :clone or :cell_line"))
-end
 
 # Explicit field mappings keep the two documented DataFrame schemas parallel.
 const poissonCloneColumns = (
@@ -95,7 +89,8 @@ const chromosomeColumns = (
 Fit selected count backgrounds side by side. Requires clone identifiers
 `cell_line, cell_population`, counts `total`, and positive lengths `chrom_size`.
 Returns `(clones, chromosomes)` as new DataFrames without changing input rows.
-`background=:cell_line` pools all populations in each cell line without
+When present, `treatment` separates groups in both scopes.
+`background=:cell_line` pools populations in each such group without
 collapsing observations. Its `clones` summaries have no `cell_population` key;
 `*_n_chromosomes` counts clone×chromosome observations, not distinct chromosomes.
 
@@ -140,14 +135,14 @@ function fitCNABackgrounds(df::AbstractDataFrame; background::Symbol=:clone,
                            q=0.02, c=1.345, dispersionC=2.5, tol=1e-8,
                            dispersionTol=1e-6, maxiter=200,
                            mleTol=1e-10, mleMaxiter=2000)
-    groupColumn_id = backgroundKeys(background)
+    groupColumn_id = backgroundKeys(background, df)
     isfinite(q) && 0 < q < 1 || throw(ArgumentError("q must lie strictly between zero and one"))
     model_id = models === :all ? collect(backgroundModels) :
         models isa Symbol ? [models] : collect(models)
     !isempty(model_id) && all(model -> model in backgroundModels, model_id) ||
         throw(ArgumentError("models must select from $backgroundModels, or be :all"))
     length(unique(model_id)) == length(model_id) || throw(ArgumentError("models must not repeat configurations"))
-    requiredColumns = (:cell_line, :cell_population, :total, :chrom_size)
+    requiredColumns = (backgroundKeys(:clone, df)..., :total, :chrom_size)
     all(column -> column in propertynames(df), requiredColumns) ||
         throw(ArgumentError("DataFrame must contain $requiredColumns"))
     # Fit only the required data, avoiding copies of every existing model field

@@ -4,7 +4,7 @@
 
 **Working goal, inferred from the code and supplied figures:** investigate how chromosome-level copy-number alteration (CNA) counts scale with chromosome length, and identify chromosomes with unusually high or low counts within individual cell populations.
 
-This Julia project compares Poisson and negative-binomial backgrounds, robust fitting methods, and bootstrap-calibrated outlier decisions across three datasets: **unique**, **subclonal**, and **ancestral small** CNAs.
+This Julia project compares Poisson and negative-binomial backgrounds, robust fitting methods, and bootstrap-calibrated outlier decisions across **unique**, **subclonal**, and **ancestral** CNAs from human and mouse sources.
 
 ## Environment
 
@@ -42,15 +42,18 @@ The [legacy analysis][legacy] and [legacy diagnostics][legacyplots] are archived
 
 ## Data contract
 
-| Dataset selector | Input |
-|---|---|
-| `:unique` | [Unique_CNA_prop_values_per_chrom.csv][unique] |
-| `:subclonal` | [subclonal_CNA_values_per_chrom.csv][subclonal] |
-| `:ancestral` | [ancestral_small_CNA_values_per_chrom.csv][ancestral] |
+Use `CNAAnalysis.loadCNAData(:unique; source=:mouse)` or set `cnaSource` in the plotting scripts. `source` defaults to `:human`. Patient integration is on hold: do not infer zero counts from missing patient chromosomes.
 
-- A chromosome observation is identified by `cell_line`, `cell_population`, and `chrom`. Within each dataset, `background=:clone` fits one background per `(cell_line, cell_population)`; `background=:cell_line` pools the populations sharing a `cell_line` without summing their counts or changing the observation identities.
+| Dataset selector | `:human` | `:mouse` |
+|---|---|---|
+| `:unique` | [Unique_CNA_prop_values_per_chrom.csv][unique] | [mouse_Unique_CNA_values_per_chrom_Compat.csv][mouseunique] |
+| `:subclonal` | [subclonal_CNA_values_per_chrom.csv][subclonal] | [mouse_Subclonal_CNA_values_per_chrom_Compat.csv][mousesubclonal] |
+| `:ancestral` | [ancestral_small_CNA_values_per_chrom.csv][ancestral] | [mouse_ancestralCNA_values_per_chrom_Compat.csv][mouseancestral] |
+
+- In each human dataset, `background=:clone` fits one background per `(cell_line, cell_population)`; `background=:cell_line` pools the populations sharing a `cell_line` without summing their counts or changing the observation identities.
+- Mouse additionally separates `treatment` in **both** scopes (19 populations, five pools). The two `60577_cell_line` parents are distinct. Use `CNABackgrounds.backgroundKeys(background, df)` and add `chrom` to the clone keys for observation identity.
 - The response is the integer **`total` count**, not the percentage or proportion. Ancillary columns differ across datasets; not all contain gain/loss fields.
-- The loader matches `chrom` to [hg38 chromosome sizes][sizes] in **base pairs**. Rates are **CNAs per base pair**.
+- The loader matches `chrom` to [hg38][sizes] (human chr1–22 and X) or [mm39][mousesizes] (mouse chr1–19 and X) in **base pairs**. Mouse lengths are the relevant rows of [UCSC mm39.chrom.sizes](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.chrom.sizes). These are length references, not assertions about CNA calling assemblies. Rates are **CNAs per base pair**.
 - Preserve external column names and chromosome identities.
 - The supplied fold-change heatmap and MDA-MB-231 chromosome-size plot in `Data/` are reference material, not inputs to the count-fitting workflow.
 
@@ -91,6 +94,7 @@ Then:
 include("src/cnaAnalysis.jl")
 
 result = CNAAnalysis.analyseCNA(
+    source=:mouse,
     dataset=:unique,
     model=:nb2,
     fitting=:rate_dispersion_clipped,
@@ -99,7 +103,7 @@ result = CNAAnalysis.analyseCNA(
 )
 ```
 
-The return value contains `chromosomes` (one row per observation), `clones` (one summary per fitted background, including in pooled mode), and `settings`. In the plotting scripts, set `cnaBackground` or `cellLineBackground` to `:cell_line` and use `bootstrapPvalues = false` or `cellLineBootstrapped = false` to plot raw pooled flags without new calibration.
+The return value contains `chromosomes` (one row per observation), `clones` (one summary per fitted background, including in pooled mode), and `settings` (including `source` and `assembly`). The outliers-by-cell-line script uses pooled fits; for the size-correlation script select `cnaBackground = :cell_line` for pooling.
 
 ### Load or run calibration
 
@@ -110,10 +114,10 @@ To explicitly run or resume calibration for one selection:
 ```sh
 julia --threads=4 --project=. --startup-file=no \
   scripts/user-facing/runCNACalibration.jl \
-  unique poisson rate_clipped 1999 cell_line
+  mouse unique poisson rate_clipped 1999 cell_line
 ```
 
-This explicitly runs pooled simulations and writes a pooled checkpoint and calibration table. Omit `cell_line` for the existing per-clone mode. Do not launch it just to inspect the project.
+The first CLI argument is the source (`human` or `mouse`). This explicitly runs pooled simulations and writes a pooled checkpoint and calibration table. Omit `cell_line` for the per-clone mode. The short form `SOURCE DATASET [NSIM]` runs both per-clone NB2 fits. Do not launch it just to inspect the project.
 
 Threads share the work on independent bootstrap replicates within one process. A single thread uses the same seeds and scoring rules. Do not start multiple processes writing the same checkpoint.
 
@@ -121,24 +125,24 @@ Threads share the work on independent bootstrap replicates within one process. A
 
 - `CNAAnalysis.saveCNAResults(result)` saves `dfCNA`, `dfClones`, and `settings` in a JLD2 file.
 - `CNAAnalysis.loadCNAResults(path)` restores a saved analysis.
-- `CNAAnalysis.compareCNAResults(paths)` aligns saved observations without refitting. It requires matching datasets, thresholds, chromosome identities, counts, and lengths.
+- `CNAAnalysis.compareCNAResults(paths)` aligns saved observations without refitting. It requires matching sources, assemblies, datasets, thresholds, chromosome identities, counts, and lengths.
 
 ### Test Poisson accumulation within clones
 
-This is **one test per `(cell_line, cell_population)` per dataset**, not a chromosome outlier test or a test of total burden across clones. Holding the clone total fixed, simulate multinomial allocations across chr1–chr22 and chrX with probabilities proportional to chromosome length. Compare the observed χ² statistic (`clones.chi2`) with the simulations: the lower tail detects unusually regular allocations, the upper tail unusually uneven ones. Both tails include ties and use the `+1` correction; `pvalue` is twice the smaller tail probability, capped at 1 and unadjusted across clones. Keep zero-count chromosomes; a zero-total clone remains in the tables with no test result.
+This is **one test per clone per dataset**, separating mouse treatments. Holding the clone total fixed, simulate multinomial allocations across the source's autosomes and chrX with probabilities proportional to chromosome length. Compare the observed χ² statistic (`clones.chi2`) with the simulations: the lower tail detects unusually regular allocations, the upper tail unusually uneven ones. Both tails include ties and use the `+1` correction; `pvalue` is twice the smaller tail probability, capped at 1 and unadjusted across clones. Keep zero-count chromosomes; a zero-total clone remains in the tables with no test result.
 
 Use the `##` cells in the [accumulation script][accumulationscript]:
 
-1. **Specify:** select datasets, simulation count, and seed (defaults: all three datasets, `9_999`, `2026`).
-2. **Load or run:** `CNAAnalysis.loadOrRunPoissonAccumulation` loads a matching JLD2 result or **runs and saves** the missing analysis. For an in-memory table, `CNAAnalysis.analysePoissonAccumulation(df; dataset, nSim, seed)` computes `(chromosomes, clones, settings)` without file I/O.
+1. **Specify:** select source, datasets, simulation count, and seed.
+2. **Load or run:** `CNAAnalysis.loadOrRunPoissonAccumulation(dataset; source, nSim, seed)` loads a matching JLD2 result or **runs and saves** the missing analysis. For an in-memory table, `CNAAnalysis.analysePoissonAccumulation(df; source, dataset, nSim, seed)` computes `(chromosomes, clones, settings)` without file I/O.
 3. **Plot:** `dfAccumulationClones` supplies the cell-line overview (observed statistic versus simulated median and central 95% range); `dfAccumulationChromosomes` supplies the selected clone's observed versus expected counts. Changing the display selection only requires rerunning the relevant plot cell; figures are displayed, not saved.
 
-Completed results live in `Data/Results/<dataset>/PoissonAccumulation/`. The cache key includes the method revision, simulation count, seed, and a fingerprint of both the counts CSV and hg38 lengths. Use one writer per key. These files are not calibration checkpoints.
+Completed results live in `Data/Results/<source>/<dataset>/PoissonAccumulation/`. The cache key includes the method revision, simulation count, seed, and a fingerprint of both the counts CSV and the source's length table. Use one writer per key. These files are not calibration checkpoints.
 
 ## Outputs and operational cautions
 
-- Saved analyses live in `Data/Results/<dataset>/`; current diagnostic figures live in `Figures/<dataset>/<selection>/`. Selection names include the fitting revision so a new run does not overwrite older results.
-- Current checkpoints and calibration CSVs live in `Figures/<dataset>/ChromosomeCalibration/fit_v2/<configuration>/` for per-clone analysis, or `fit_v2/cell_line/<configuration>/` under the same calibration directory for pooled analysis. The optimized fitters require fresh calibration: old checkpoints are not read, resumed, or overwritten. Historical JLD2 results can still be inspected without refitting. Pooled saved result names end in `_cell_line`.
+- Saved analyses live in `Data/Results/<source>/<dataset>/`; current diagnostic figures live in `Figures/<source>/<dataset>/<selection>/`. Selection names include the fitting revision so a new run does not overwrite older results.
+- Current checkpoints and calibration CSVs live in `Figures/<source>/<dataset>/ChromosomeCalibration/fit_v2/<configuration>/` for per-clone analysis, or `fit_v2/cell_line/<configuration>/` under the same calibration directory for pooled analysis. The optimized fitters require fresh calibration: old checkpoints are not read, resumed, or overwritten. Historical JLD2 results can still be inspected without refitting. Pooled saved result names end in `_cell_line`.
 - Preserve existing checkpoints and results unless changes are explicitly requested. Checkpoint or PID files alone do not establish completion or prove that a worker is running.
 - Calibration RNG streams depend on input row indices. Preserve input row order for reproducibility and checkpoint reuse.
 - Historical logs and checksum manifests contain paths from an earlier directory layout; use paths derived by the current source.
@@ -194,6 +198,10 @@ This guide is based on read-only inspection of source, test definitions, input s
 [subclonal]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/subclonal_CNA_values_per_chrom.csv
 [ancestral]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/ancestral_small_CNA_values_per_chrom.csv
 [sizes]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/hg38_chrom_sizes.tsv
+[mouseunique]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/mouse_Unique_CNA_values_per_chrom_Compat.csv
+[mousesubclonal]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/mouse_Subclonal_CNA_values_per_chrom_Compat.csv
+[mouseancestral]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/mouse_ancestralCNA_values_per_chrom_Compat.csv
+[mousesizes]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/Data/mm39_chrom_sizes.tsv
 [tests]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/test/
 [testanalysis]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/test/test_cnaAnalysis.jl
 [testbackgrounds]: file:///Users/ahw774/Library/CloudStorage/OneDrive-QueenMary,UniversityofLondon/GitHub/MollyData/test/test_cnaBackgrounds.jl

@@ -55,63 +55,69 @@ end
 # @h2 Analyse a dataset in memory ----------------------------
 
 """
-    analysePoissonAccumulation(df; dataset, nSim=9_999, seed=2026) -> NamedTuple
+    analysePoissonAccumulation(df; source=:human, dataset, nSim=9_999, seed=2026) -> NamedTuple
 
 Test the allocation of CNA counts to chromosomes within each `(cell_line, cell_population)`,
 conditional on its total. Supply one row per chromosome, including zero counts.
-The three project datasets require chr1–chr22 and chrX in every clone.
+Require chr1–chr22 and chrX for human, chr1–chr19 and chrX for mouse.
+Mouse clones with different treatments are distinct even when population labels agree.
 No rate is fitted and the input table is unchanged. Replicates use the supplied chromosome
 lengths and a local RNG in input group order. Returns `(chromosomes, clones, settings)`;
 `clones.chi2` sums the `chromosomes.chi2_contribution` values for each tested clone.
 `clones.pvalue` is two-sided and unadjusted. All-zero clones retain their chromosome
 rows and zero expectations, but their statistic and tail probabilities are `missing`.
 """
-function analysePoissonAccumulation(df::AbstractDataFrame; dataset::Symbol, nSim::Int=9_999, seed::Int=2026)
+function analysePoissonAccumulation(df::AbstractDataFrame; source::Symbol=:human, dataset::Symbol,
+                                    nSim::Int=9_999, seed::Int=2026)
     nSim > 0 || throw(ArgumentError("nSim must be positive"))
-    dfChrom = select(df, :cell_line, :cell_population, :chrom, :chrom_size, :total)
+    config = checkSource(source, df)
+    cloneKey_id = CNABackgrounds.backgroundKeys(:clone, df)
+    dfChrom = select(df, cloneKey_id..., :chrom, :chrom_size, :total)
     all(>(0), dfChrom.chrom_size) || throw(ArgumentError("chromosome lengths must be positive"))
     all(n -> n isa Integer && n >= 0, dfChrom.total) || throw(ArgumentError("CNA counts must be nonnegative integers"))
+    dfChrom[!, :source] = fill(source, nrow(dfChrom))
     dfChrom[!, :dataset] = fill(dataset, nrow(dfChrom))
     dfChrom[!, :expected] = zeros(nrow(dfChrom))
     dfChrom[!, :chi2_contribution] = Vector{Union{Missing,Float64}}(missing, nrow(dfChrom))
 
     rng = MersenneTwister(seed)
     summary_cid = NamedTuple[]
-    requiredChromosomes = Set(Symbol("chr", i) for i in 1:22)
-    push!(requiredChromosomes, :chrX)
-    for dfClone in groupby(dfChrom, [:cell_line, :cell_population]; sort=false)
+    requiredChromosomes = Set(config.chromosomes)
+    for dfClone in groupby(dfChrom, cloneKey_id; sort=false)
         allunique(dfClone.chrom) || throw(ArgumentError("duplicate chromosome in a clone"))
-        if hasproperty(dataFiles, dataset) && Set(Symbol.(dfClone.chrom)) != requiredChromosomes
-            throw(ArgumentError("each clone must contain chr1–chr22 and chrX"))
+        if hasproperty(config.files, dataset) && Set(Symbol.(dfClone.chrom)) != requiredChromosomes
+            throw(ArgumentError("each $source clone must contain every autosome and chrX"))
         end
         test = poissonAllocationTest(rng, dfClone.total, dfClone.chrom_size, nSim)
         dfClone.expected .= test.expected_chr
         dfClone.chi2_contribution .= test.contribution_chr
-        push!(summary_cid, (; dataset, cell_line=first(dfClone.cell_line),
-                             cell_population=first(dfClone.cell_population), test.summary...))
+        push!(summary_cid, (; source, dataset, (key => dfClone[1, key] for key in cloneKey_id)...,
+                             test.summary...))
     end
-    settings = (; method=:conditional_poisson_chi2, methodRevision=accumulationRevision, dataset, nSim, seed)
+    settings = (; method=:conditional_poisson_chi2, methodRevision=accumulationRevision,
+                 source, assembly=config.assembly, dataset, nSim, seed)
     return (; chromosomes=dfChrom, clones=DataFrame(summary_cid), settings)
 end
 
 # @h2 Reuse a completed dataset ------------------------------
 
 """
-    loadOrRunPoissonAccumulation(dataset; nSim=9_999, seed=2026, root=projectRoot) -> NamedTuple
+    loadOrRunPoissonAccumulation(dataset; source=:human, nSim=9_999, seed=2026, root=projectRoot) -> NamedTuple
 
-Load the matching result under `Data/Results/<dataset>/PoissonAccumulation`, or analyse
+Load the matching result under `Data/Results/<source>/<dataset>/PoissonAccumulation`, or analyse
 and save it there. The cache key includes both input file contents, the method revision,
 the simulation budget and seed. Plotting choices do not affect reuse. Run one writer
 at a time for a given cache key.
 """
-function loadOrRunPoissonAccumulation(dataset::Symbol; nSim::Int=9_999, seed::Int=2026, root=projectRoot)
-    hasproperty(dataFiles, dataset) || throw(ArgumentError("dataset must be one of $(keys(dataFiles))"))
+function loadOrRunPoissonAccumulation(dataset::Symbol; source::Symbol=:human, nSim::Int=9_999,
+                                      seed::Int=2026, root=projectRoot)
     dataDir = joinpath(root, "Data")
-    counts_byte = read(joinpath(dataDir, dataFiles[dataset]))
-    sizes_byte = read(joinpath(dataDir, "hg38_chrom_sizes.tsv"))
+    countsPath, sizesPath = inputPaths(source, dataset, dataDir)
+    counts_byte = read(countsPath)
+    sizes_byte = read(sizesPath)
     inputFingerprint = bytes2hex(sha256(vcat(sha256(counts_byte), sha256(sizes_byte))))
     name = "v$(accumulationRevision)_B$(nSim)_seed$(seed)_$(inputFingerprint).jld2"
-    path = joinpath(dataDir, "Results", String(dataset), "PoissonAccumulation", name)
+    path = joinpath(dataDir, "Results", String(source), String(dataset), "PoissonAccumulation", name)
     if isfile(path)
         result = loadCNAResults(path)
         @info "Loaded saved Poisson accumulation test" path
@@ -119,7 +125,7 @@ function loadOrRunPoissonAccumulation(dataset::Symbol; nSim::Int=9_999, seed::In
     end
 
     df = readCNATables(counts_byte, sizes_byte)
-    result = analysePoissonAccumulation(df; dataset, nSim, seed)
+    result = analysePoissonAccumulation(df; source, dataset, nSim, seed)
     result = (; result..., settings=(; result.settings..., inputFingerprint))
     saveCNAResults(result; path)
     @info "Computed and saved Poisson accumulation test" path

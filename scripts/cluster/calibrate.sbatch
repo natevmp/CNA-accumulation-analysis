@@ -13,9 +13,10 @@
 set -euo pipefail
 cd /data/home/ahw774/MollyData
 task=${SLURM_ARRAY_TASK_ID:?Submit with sbatch as an array}
-nsim=${1-1999}
-if [[ $# -gt 1 || ! $task =~ ^[0-5]$ || ! $nsim =~ ^[1-9][0-9]*$ ]]; then
-    echo "Expected array index 0–5 and an optional positive replicate count." >&2
+source=${1-}
+nsim=${2-1999}
+if [[ $# -gt 2 || ! $source =~ ^(human|mouse)$ || ! $task =~ ^[0-5]$ || ! $nsim =~ ^[1-9][0-9]*$ ]]; then
+    echo "Expected array index 0–5 and arguments: human|mouse [NSIM]." >&2
     exit 2
 fi
 
@@ -33,15 +34,15 @@ julia_bin=${JULIA_BIN:-"$HOME/software/julia-1.12.5/bin/julia"}
 export OPENBLAS_NUM_THREADS=1 JULIA_PKG_PRECOMPILE_AUTO=0
 "$julia_bin" --project=. --startup-file=no -e \
     'VERSION == v"1.12.5" || error("MollyData expects Julia 1.12.5; found $VERSION. Set JULIA_BIN before submitting.")'
-output="Figures/$dataset/ChromosomeCalibration/fit_v2/cell_line/$configuration"
+output="Figures/$source/$dataset/ChromosomeCalibration/fit_v2/cell_line/$configuration"
 mkdir -p "$output"
 exec 9>"$output/.slurm.lock"
 flock -n 9 || { echo "Calibration already running for $dataset/$configuration" >&2; exit 1; }
 rm -f "$output/.slurm-complete"
 
-echo "Calibrating $dataset / $fitting / cell_line with $nsim replicates"
+echo "Calibrating $source / $dataset / $fitting / cell_line with $nsim replicates"
 "$julia_bin" --project=. --startup-file=no --threads="${SLURM_CPUS_PER_TASK:?}" \
-    scripts/user-facing/runCNACalibration.jl "$dataset" nb2 "$fitting" "$nsim" cell_line
+    scripts/user-facing/runCNACalibration.jl "$source" "$dataset" nb2 "$fitting" "$nsim" cell_line
 test -s "$output/checkpoint.bin" && test -s "$output/ChromosomeCalibration.csv" || {
     echo "Missing calibration outputs in $output" >&2; exit 1;
 }

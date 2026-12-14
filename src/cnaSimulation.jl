@@ -171,12 +171,13 @@ function simulateCNABackgrounds(df::AbstractDataFrame; models=(:nb2, :nb2_mle),
         models isa Symbol ? [models] : collect(models)
     !isempty(model_id) && all(model -> model in keys(CNABackgrounds.nb2Configurations), model_id) &&
         allunique(model_id) || throw(ArgumentError("select distinct NB2 configurations"))
-    dfInput = select(df, :cell_line, :cell_population, :chrom, :total, :chrom_size)
+    cloneKey_id = CNABackgrounds.backgroundKeys(:clone, df)
+    dfInput = select(df, cloneKey_id..., :chrom, :total, :chrom_size)
     # In this dataset chromosome identity determines exposure. Refuse silently
     # mixing incompatible lengths in the per-chromosome summary.
     all(dfChrom -> all(==(first(dfChrom.chrom_size)), dfChrom.chrom_size), groupby(dfInput, :chrom)) ||
         throw(ArgumentError("each chromosome must have a consistent length"))
-    any(dfClone -> !allunique(dfClone.chrom), groupby(dfInput, [:cell_line, :cell_population])) &&
+    any(dfClone -> !allunique(dfClone.chrom), groupby(dfInput, cloneKey_id)) &&
         throw(ArgumentError("each clone must have at most one row per chromosome"))
     # Do not extend summaries produced by the previous numerical fitters.
     settings = (version=2, models=Tuple(model_id), q=q, seed=seed, fitOptions=fitOptions)
@@ -210,7 +211,7 @@ function simulateCNABackgrounds(df::AbstractDataFrame; models=(:nb2, :nb2_mle),
         completed = nrow(replicates) == 0 ? 0 : maximum(
             replicates.simulation[replicates.model .== model]; init=0)
         modelSeed = seed + 100_000 * findfirst(==(model), CNABackgrounds.backgroundModels)
-        dfSimulated = select(dfInput, :cell_line, :cell_population, :chrom, :total, :chrom_size)
+        dfSimulated = copy(dfInput)
         for sid in (completed + 1):nSim
             countRng = MersenneTwister(modelSeed + sid)
             dfSimulated[!, :total] = [rand(countRng, d) for d in distribution_rid]

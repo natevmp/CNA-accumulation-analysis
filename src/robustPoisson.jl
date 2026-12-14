@@ -3,6 +3,7 @@ module RobustPoisson
 using DataFrames
 using Distributions
 
+include("backgroundKeys.jl")
 include("clippingDiagnostics.jl")
 using .CountClipping: clippingDiagnostics
 
@@ -112,10 +113,10 @@ function fitRobustPoissonRate(nCNA_cid, chrSize_cid; c=1.345, tol=1e-10, maxiter
 end
 
 """
-    robustPoissonBackground(df; groupColumns=[:cell_line, :cell_population],
+    robustPoissonBackground(df; groupColumns=backgroundKeys(:clone, df),
                             c=1.345, tol=1e-10, maxiter=200) -> NamedTuple
 
-Perform steps 1–3 for each background identified by `groupColumns`.
+Fit each background identified by `groupColumns` (line, treatment if present, and population by default).
 Requires `total` (CNA counts) and `chrom_size` (positive lengths).
 Returns `(clones, chromosomes)` as new DataFrames, preserving input row order.
 
@@ -134,7 +135,7 @@ Clipping diagnostics describe final fits, not temporary solver evaluations.
 Documented output fields and DataFrame column names retain their existing schema.
 """
 function robustPoissonBackground(df::AbstractDataFrame;
-                                 groupColumns=[:cell_line, :cell_population],
+                                 groupColumns=backgroundKeys(:clone, df),
                                  c=1.345, tol=1e-10, maxiter=200)
     requiredColumns = (groupColumns..., :total, :chrom_size)
     all(col -> col in propertynames(df), requiredColumns) ||

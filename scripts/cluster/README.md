@@ -25,7 +25,7 @@ The batch job uses the same Julia 1.12.5 executable in your cluster home directo
 
 ```bash
 cd /data/home/ahw774/MollyData
-sbatch scripts/cluster/calibrate.sbatch
+sbatch scripts/cluster/calibrate.sbatch human
 squeue -u ahw774
 ```
 
@@ -36,15 +36,15 @@ Each task runs the existing Julia calibration CLI with `background=cell_line`, 1
 | 0, 1, 2 | unique, subclonal, ancestral, respectively | Rate + dispersion clipped |
 | 3, 4, 5 | unique, subclonal, ancestral, respectively | Joint MLE |
 
-For clipped only: `sbatch --array=0-2 scripts/cluster/calibrate.sbatch`. For a pilot: `sbatch --array=0 scripts/cluster/calibrate.sbatch 99`. After it finishes, submit the full array to extend the pilot to 1,999. Resubmit timed-out tasks by index to resume their saved progress; do not reduce the budget below a stored completed count. Do not change the workspace, launch another writer, or restart the same selection while retrieving it. The batch script uses `flock` on the shared filesystem to reject overlapping submissions for the same selection.
+Choose `human` or `mouse` for both submission and retrieval. Mouse pools are separate for each treatment within a cell line. For clipped only: `sbatch --array=0-2 scripts/cluster/calibrate.sbatch mouse`. For a pilot: `sbatch --array=0 scripts/cluster/calibrate.sbatch mouse 99`. After it finishes, submit the full array for that source to extend the pilot to 1,999. Resubmit timed-out tasks by index to resume their saved progress; do not reduce the budget below a stored completed count. Do not change the workspace, launch another writer, or restart the same selection while retrieving it. The batch script uses `flock` on the shared filesystem to reject overlapping submissions for the same selection.
 
 **Back on the Mac**, after the desired tasks finish:
 
 ```bash
-scripts/cluster/sync-workspace.sh pull-results
+scripts/cluster/sync-workspace.sh pull-results human
 ```
 
-This restores each finished checkpoint and its CSV under `Figures/<dataset>/ChromosomeCalibration/fit_v2/cell_line/<configuration>/`. To read these pooled results locally, pass `background=:cell_line`, `bootstrapped=true`, and the completed `nSim` budget to `CNAAnalysis.analyseCNA`. The default background is per clone, not pooled.
+This restores each finished checkpoint and its CSV under `Figures/<source>/<dataset>/ChromosomeCalibration/fit_v2/cell_line/<configuration>/`. To read these pooled results locally, pass the matching `source` (`:human` or `:mouse`), `background=:cell_line`, `bootstrapped=true`, and the completed `nSim` budget to `CNAAnalysis.analyseCNA`. The default background is per clone, not pooled.
 
 **Sync policy:** `push` skips rendered figures anywhere in the workspace (PDF, PNG, SVG, EPS, JPEG, TIFF, GIF, and WebP), including reference plots in `Data/`. It still updates code and inputs and seeds missing results, including calibration CSVs and checkpoints under `Figures/`, without overwriting existing remote results. Do not push while jobs are queued or running. `pull-results` retrieves only the result pairs marked complete by this array; interrupted jobs stay on the cluster for resumption. Pulling can replace a different local result at the same path, backing up the previous file under `.cluster-backups/`. Neither direction deletes files at the other end. Add `--dry-run` to either command for a preview (an SSH connection is still required). Authentication is handled by SSH, not by these scripts.
 

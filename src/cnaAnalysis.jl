@@ -15,11 +15,67 @@ export loadCNAData, analyseCNA, runCalibration, saveCNAResults, loadCNAResults,
        compareCNAResults, configurationFor, analysePoissonAccumulation, loadOrRunPoissonAccumulation
 
 const projectRoot = dirname(@__DIR__)
-const dataFiles = (
-    unique="Unique_CNA_prop_values_per_chrom.csv",
-    subclonal="subclonal_CNA_values_per_chrom.csv",
-    ancestral="ancestral_small_CNA_values_per_chrom.csv",
+
+# @h1 Data sources ==========================================
+
+const sources = (
+    human=(assembly=:hg38, chromosomes=[Symbol.("chr", 1:22); :chrX], files=(
+        unique="Unique_CNA_prop_values_per_chrom.csv",
+        subclonal="subclonal_CNA_values_per_chrom.csv",
+        ancestral="ancestral_small_CNA_values_per_chrom.csv",
+    )),
+    mouse=(assembly=:mm39, chromosomes=[Symbol.("chr", 1:19); :chrX], files=(
+        unique="mouse_Unique_CNA_values_per_chrom_Compat.csv",
+        subclonal="mouse_Subclonal_CNA_values_per_chrom_Compat.csv",
+        ancestral="mouse_ancestralCNA_values_per_chrom_Compat.csv",
+    )),
 )
+
+function sourceConfig(source::Symbol)
+    hasproperty(sources, source) || throw(ArgumentError("source must be one of $(keys(sources))"))
+    return sources[source]
+end
+
+function inputPaths(source, dataset, dataDir)
+    config = sourceConfig(source)
+    hasproperty(config.files, dataset) || throw(ArgumentError("dataset must be one of $(keys(config.files))"))
+    return (joinpath(dataDir, config.files[dataset]), joinpath(dataDir, "$(config.assembly)_chrom_sizes.tsv"))
+end
+
+function checkSource(source, df)
+    config = sourceConfig(source)
+    hasproperty(df, :treatment) == (source == :mouse) ||
+        throw(ArgumentError("mouse tables require treatment; use source=:mouse for treated data"))
+    return config
+end
+
+"""
+    loadCNAData(dataset; source=:human, dataDir=...) -> DataFrame
+
+Load `:unique`, `:subclonal` or `:ancestral` counts with hg38 (`:human`) or
+mm39 (`:mouse`) lengths in bp. Preserve file order, identifiers and mouse treatment.
+"""
+function loadCNAData(dataset::Symbol; source::Symbol=:human, dataDir=joinpath(projectRoot, "Data"))
+    return readCNATables(inputPaths(source, dataset, dataDir)...)
+end
+
+# CSV.read accepts file paths or byte snapshots (used to identify cached inputs).
+function readCNATables(countsInput, sizesInput)
+    df = CSV.read(countsInput, DataFrame; types=Dict(:total => Int, :display_name => String))
+    for column in propertynames(df)
+        if column != :display_name && Base.nonmissingtype(eltype(df[!, column])) <: AbstractString
+            df[!, column] = map(value -> ismissing(value) ? missing : Symbol(value), df[!, column])
+        end
+    end
+    dfSizes = CSV.read(sizesInput, DataFrame; delim='\t', header=false, types=[Symbol, Int])
+    rename!(dfSizes, [:chrom, :chrom_size])
+    sizeLookup = Dict(dfSizes.chrom .=> dfSizes.chrom_size)
+    df[!, :chrom_size] = [sizeLookup[chrom] for chrom in df.chrom]
+    return df
+end
+
+# @h1 Selected analysis =====================================
+
 const nb2Fits = (
     rate_clipped=:nb2_rate_only,
     rate_dispersion_clipped=:nb2,
@@ -44,26 +100,6 @@ function configurationFor(model::Symbol, fitting::Symbol)
         throw(ArgumentError("Poisson fitting must be :ols, :rate_clipped, :unclipped or :joint_mle; it has no dispersion to clip"))
     end
     throw(ArgumentError("model must be :poisson or :nb2"))
-end
-
-function loadCNAData(dataset::Symbol; dataDir=joinpath(projectRoot, "Data"))
-    hasproperty(dataFiles, dataset) || throw(ArgumentError("dataset must be one of $(keys(dataFiles))"))
-    return readCNATables(joinpath(dataDir, dataFiles[dataset]), joinpath(dataDir, "hg38_chrom_sizes.tsv"))
-end
-
-# CSV.read accepts file paths or byte snapshots (used to identify cached inputs).
-function readCNATables(countsInput, sizesInput)
-    df = CSV.read(countsInput, DataFrame; types=Dict(:total => Int, :display_name => String))
-    for column in propertynames(df)
-        if column != :display_name && Base.nonmissingtype(eltype(df[!, column])) <: AbstractString
-            df[!, column] = map(value -> ismissing(value) ? missing : Symbol(value), df[!, column])
-        end
-    end
-    dfSizes = CSV.read(sizesInput, DataFrame; delim='\t', header=false, types=[Symbol, Int])
-    rename!(dfSizes, [:chrom, :chrom_size])
-    sizeLookup = Dict(dfSizes.chrom .=> dfSizes.chrom_size)
-    df[!, :chrom_size] = [sizeLookup[chrom] for chrom in df.chrom]
-    return df
 end
 
 # Strip only the selected configuration's prefix. DataFrame names are the
@@ -127,17 +163,17 @@ function fitPoisson(df, configuration, q, options, groupColumn_id)
     return (chromosomes=dfCNA, clones=DataFrame(summary_cid))
 end
 
-function checkpointPath(dataset, configuration; background::Symbol=:clone, root=projectRoot)
+function checkpointPath(dataset, configuration; source::Symbol=:human, background::Symbol=:clone, root=projectRoot)
     CNABackgrounds.backgroundKeys(background)
     scope = background == :cell_line ? ("cell_line",) : ()
-    return joinpath(root, "Figures", String(dataset),
+    return joinpath(root, "Figures", String(source), String(dataset),
                     "ChromosomeCalibration", "fit_v$(CNACalibration.fitRevision)",
                     scope..., String(configuration), "checkpoint.bin")
 end
 
 function loadCalibration(df, dataset, model, configuration, options, nSim, seed, q;
-                         background::Symbol=:clone, checkpoint=nothing, root=projectRoot)
-    path = checkpoint === nothing ? checkpointPath(dataset, configuration; background, root) : checkpoint
+                         source, background, checkpoint, root)
+    path = checkpoint === nothing ? checkpointPath(dataset, configuration; source, background, root) : checkpoint
     result = CNACalibration.calibrateCNAChromosomes(df; models=configuration,
         background, nSim=nSim, seed=seed, q=q, fitOptions=options, checkpoint=path,
         simulate=false, progressEvery=0, assessment=model == :poisson ? :full : :loo)
@@ -145,7 +181,7 @@ function loadCalibration(df, dataset, model, configuration, options, nSim, seed,
 end
 
 """
-    analyseCNA(; dataset=:unique, background=:clone, model=:nb2, fitting=:rate_dispersion_clipped,
+    analyseCNA(; source=:human, dataset=:unique, background=:clone, model=:nb2, fitting=:rate_dispersion_clipped,
                  bootstrapped=true, q=0.05, nSim=1999, seed=2026,
                   fitOptions=(;), df=nothing, checkpoint=nothing, root=projectRoot) -> NamedTuple
 
@@ -162,6 +198,7 @@ selected model. Missing/incomplete/mismatched calibration raises an error;
 this function never starts simulations or silently falls back to raw scores.
 `background=:clone` fits each `(cell_line, cell_population)` separately.
 `:cell_line` pools populations without collapsing clone×chromosome rows.
+For `source=:mouse`, both scopes additionally separate `treatment` within each cell line.
 `clones` retains its name for persistence but contains one summary per selected
 background: pooled summaries omit `cell_population`, identify the cell line in
 `display_name`, count observations in `n_chromosomes`, and sum counts in `CNA_total`.
@@ -169,17 +206,18 @@ Summaries contain full-fit parameters and fitting diagnostics. `pvalue`
 is the selected two-sided score (raw or approximate bootstrap); there is no
 multiple-testing adjustment. Count prediction bands always use the full fit.
 """
-function analyseCNA(; dataset::Symbol=:unique, background::Symbol=:clone, model::Symbol=:nb2,
+function analyseCNA(; source::Symbol=:human, dataset::Symbol=:unique, background::Symbol=:clone, model::Symbol=:nb2,
                       fitting::Symbol=:rate_dispersion_clipped, bootstrapped::Bool=true,
                       q=0.05, nSim=1999, seed=2026, fitOptions=(;), df=nothing,
                       checkpoint=nothing, root=projectRoot)
-    groupColumn_id = CNABackgrounds.backgroundKeys(background)
     configuration = configurationFor(model, fitting)
     isfinite(q) && 0 < q < 1 || throw(ArgumentError("q must lie between zero and one"))
     all(key -> key in keys(CNACalibration.defaultFitOptions), keys(fitOptions)) ||
         throw(ArgumentError("unknown fit option"))
     options = merge(CNACalibration.defaultFitOptions, fitOptions)
-    dfInput = df === nothing ? loadCNAData(dataset; dataDir=joinpath(root, "Data")) : DataFrame(df)
+    dfInput = df === nothing ? loadCNAData(dataset; source, dataDir=joinpath(root, "Data")) : DataFrame(df)
+    config = checkSource(source, dfInput)
+    groupColumn_id = CNABackgrounds.backgroundKeys(background, dfInput)
     if model == :poisson
         result = fitPoisson(dfInput, configuration, q, options, groupColumn_id)
         dfCNA, dfClones = result.chromosomes, result.clones
@@ -194,7 +232,7 @@ function analyseCNA(; dataset::Symbol=:unique, background::Symbol=:clone, model:
     calibrationPath = nothing
     if bootstrapped
         calibrated = loadCalibration(dfInput, dataset, model, configuration, options, nSim, seed, q;
-                                     background, checkpoint, root)
+                                     source, background, checkpoint, root)
         for column in propertynames(calibrated.fields)
             if occursin("calibrat", String(column)) || endswith(String(column), "_mc_interval")
                 dfCNA[!, column] = copy(calibrated.fields[!, column])
@@ -207,19 +245,20 @@ function analyseCNA(; dataset::Symbol=:unique, background::Symbol=:clone, model:
     # Common background metadata; external DataFrame field names are intentional.
     dfIdentity = combine(groupby(dfInput, groupColumn_id)) do dfClone
         (; cancer=hasproperty(dfClone, :cancer) ? dfClone.cancer[1] : missing,
-           display_name=background == :cell_line ? string(dfClone.cell_line[1]) :
+           display_name=background == :cell_line ? join((dfClone[1, key] for key in groupColumn_id), " ") :
                hasproperty(dfClone, :display_name) ? dfClone.display_name[1] : missing,
            CNA_total=sum(dfClone.total))
     end
     leftjoin!(dfClones, dfIdentity; on=groupColumn_id)
     for table in (dfCNA, dfClones)
+        table[!, :source] = fill(source, nrow(table))
         table[!, :dataset] = fill(dataset, nrow(table))
         table[!, :background] = fill(background, nrow(table))
         table[!, :model] = fill(model, nrow(table))
         table[!, :fitting] = fill(fitting, nrow(table))
         table[!, :bootstrapped] = fill(bootstrapped, nrow(table))
     end
-    settings = (; schemaVersion=1, fitRevision=CNACalibration.fitRevision,
+    settings = (; schemaVersion=2, fitRevision=CNACalibration.fitRevision, source, assembly=config.assembly,
                 dataset, background, model, fitting, configuration, bootstrapped,
                 q, nSim=bootstrapped ? nSim : 0, seed, fitOptions=options,
                 assessment=model == :poisson ? :full : :loo, calibrationPath)
@@ -227,7 +266,7 @@ function analyseCNA(; dataset::Symbol=:unique, background::Symbol=:clone, model:
 end
 
 """
-    runCalibration(dataset; background=:clone, model=:nb2,
+    runCalibration(dataset; source=:human, background=:clone, model=:nb2,
                    fitting=:rate_dispersion_clipped, kwargs...) -> NamedTuple
 
 Explicitly run/resume replicates for ONE selection, separately from analysis
@@ -237,26 +276,29 @@ assessment. Checkpoint directories separate fitting revisions, scopes and
 configurations; rerun the same selection to resume its current checkpoint.
 An explicit `checkpoint` writes the score table to `<checkpoint>.scores.csv`.
 """
-function runCalibration(dataset::Symbol; background::Symbol=:clone, model::Symbol=:nb2,
+function runCalibration(dataset::Symbol; source::Symbol=:human, background::Symbol=:clone, model::Symbol=:nb2,
                           fitting::Symbol=:rate_dispersion_clipped, nSim=1999,
                           seed=2026, q=0.05, fitOptions=(;), checkpoint=nothing,
                           df=nothing, root=projectRoot, progressEvery=20)
     CNABackgrounds.backgroundKeys(background)
     configuration = configurationFor(model, fitting)
-    dfInput = df === nothing ? loadCNAData(dataset; dataDir=joinpath(root, "Data")) : df
-    path = checkpoint === nothing ? checkpointPath(dataset, configuration; background, root) : checkpoint
+    dfInput = df === nothing ? loadCNAData(dataset; source, dataDir=joinpath(root, "Data")) : df
+    config = checkSource(source, dfInput)
+    path = checkpoint === nothing ? checkpointPath(dataset, configuration; source, background, root) : checkpoint
     result = CNACalibration.calibrateCNAChromosomes(dfInput; models=configuration,
         background, nSim=nSim, seed=seed, q=q, fitOptions=fitOptions, checkpoint=path,
         simulate=true, assessment=model == :poisson ? :full : :loo, progressEvery=progressEvery)
     scoresPath = checkpoint === nothing ? joinpath(dirname(path), "ChromosomeCalibration.csv") :
                                           path * ".scores.csv"
     CSV.write(scoresPath, result.scores)
-    return result
+    return (; result..., settings=(; result.settings..., source, assembly=config.assembly, dataset))
 end
+
+# @h1 Saved selections ======================================
 
 function resultName(settings)
     configurationFor(settings.model, settings.fitting)
-    revision = get(settings, :fitRevision, nothing)
+    revision = settings.fitRevision
     prefix = isnothing(revision) ? "" : "fit_v$(revision)_"
     name = "$(prefix)$(settings.model)_$(settings.fitting)_$(settings.bootstrapped ? "calibrated" : "raw")_q$(settings.q)"
     if settings.fitting in (:rate_clipped, :rate_dispersion_clipped)
@@ -266,15 +308,17 @@ function resultName(settings)
         name *= "_d$(settings.fitOptions.dispersionC)"
     end
     settings.bootstrapped && (name *= "_B$(settings.nSim)")
-    if get(settings, :background, :clone) == :cell_line
+    if settings.background == :cell_line
         name *= "_cell_line"
     end
     return name
 end
 
+resultPath(settings; root=projectRoot) = joinpath(root, "Data", "Results", String(settings.source),
+    String(settings.dataset), resultName(settings) * ".jld2")
+
 function saveCNAResults(result; root=projectRoot, path=nothing)
-    destination = path === nothing ? joinpath(root, "Data", "Results",
-        String(result.settings.dataset), resultName(result.settings) * ".jld2") : path
+    destination = path === nothing ? resultPath(result.settings; root) : path
     mkpath(dirname(abspath(destination)))
     temporaryPath = destination * ".tmp"
     JLD2.jldsave(temporaryPath; dfCNA=result.chromosomes, dfClones=result.clones, settings=result.settings)
@@ -285,12 +329,6 @@ end
 function loadCNAResults(path)
     saved = JLD2.load(path)
     chromosomes, clones, settings = saved["dfCNA"], saved["dfClones"], saved["settings"]
-    # Only the column names changed; reuse the original simulations without rewriting the file.
-    if get(settings, :method, nothing) === :conditional_poisson_pearson
-        rename!(clones, :pearson => :chi2)
-        rename!(chromosomes, :pearson_contribution => :chi2_contribution)
-        settings = (; settings..., method=:conditional_poisson_chi2)
-    end
     return (; chromosomes, clones, settings)
 end
 
@@ -302,14 +340,14 @@ function compareCNAResults(path_id)
     isempty(path_id) && throw(ArgumentError("provide at least one saved analysis"))
     result_id = loadCNAResults.(path_id)
     base = first(result_id)
-    key_id = [:cell_line, :cell_population, :chrom]
+    key_id = [CNABackgrounds.backgroundKeys(:clone, base.chromosomes); :chrom]
     dfComparison = select(base.chromosomes, key_id..., :total, :chrom_size)
     allunique(eachrow(select(dfComparison, key_id...))) || throw(ArgumentError("duplicate chromosome identities"))
     summary_cid = DataFrame[]
     flagColumn_id = Symbol[]
     for result in result_id
-        result.settings.dataset == base.settings.dataset && result.settings.q == base.settings.q ||
-            throw(ArgumentError("comparisons require the same dataset and q"))
+        all(key -> result.settings[key] == base.settings[key], (:source, :assembly, :dataset, :q)) ||
+            throw(ArgumentError("comparisons require the same source, assembly, dataset and q"))
         identity_id = vcat(key_id, [:total, :chrom_size])
         isequal(sort(select(result.chromosomes, identity_id...), key_id),
                 sort(select(base.chromosomes, identity_id...), key_id)) ||

@@ -146,7 +146,8 @@ are retained, input is unchanged, and output row order is preserved.
 By default, each clone has its own background (`background=:clone`).
 With `background=:cell_line`, pool the clone×chromosome observations within
 each cell line without aggregating counts or dropping repeated chromosomes
-from different populations. Each observation retains its own assessment.
+from different populations. Both scopes separate treatments when present.
+Each observation retains its own assessment.
 For each target, fit its background's OTHER observations to obtain generating rate
 and dispersion. Independently draw reference and target counts at their
 observed lengths, refit only the simulated reference, and score the simulated
@@ -243,8 +244,9 @@ function calibrateCNAChromosomes(df::AbstractDataFrame; models=calibrationModels
     !isempty(model_id) && allunique(model_id) && all(model -> model in supportedCalibrationModels, model_id) ||
         throw(ArgumentError("models must select from $supportedCalibrationModels"))
     assessment in (:loo, :full) || throw(ArgumentError("assessment must be :loo or :full"))
-    key_id = CNABackgrounds.backgroundKeys(background)
-    dfInput = select(df, :cell_line, :cell_population, :chrom, :total, :chrom_size)
+    key_id = CNABackgrounds.backgroundKeys(background, df)
+    cloneKey_id = CNABackgrounds.backgroundKeys(:clone, df)
+    dfInput = select(df, cloneKey_id..., :chrom, :total, :chrom_size)
     nRows = nrow(dfInput)
     nRows > 0 || throw(ArgumentError("input must contain chromosomes"))
     nRows <= typemax(UInt32) || throw(ArgumentError("too many rows for deterministic seeds"))
@@ -259,7 +261,7 @@ function calibrateCNAChromosomes(df::AbstractDataFrame; models=calibrationModels
         all(dfGroup -> nrow(dfGroup) >= 3 && allunique(dfGroup.chrom), backgroundGroups) ||
             throw(ArgumentError("each clone must contain at least three distinct chromosomes"))
     else
-        allunique(select(dfInput, :cell_line, :cell_population, :chrom)) ||
+        allunique(select(dfInput, cloneKey_id..., :chrom)) ||
             throw(ArgumentError("each clone×chromosome identity must be unique"))
         all(dfGroup -> nrow(dfGroup) >= 3, backgroundGroups) ||
             throw(ArgumentError("each cell line must contain at least three observations"))
@@ -422,7 +424,8 @@ function calibrateCNAChromosomes(df::AbstractDataFrame; models=calibrationModels
                 catch exception
                     saveCheckpoint(; force=true)
                     exception isa InterruptException && rethrow()
-                    error("Calibration failed for $model, $(dfInput.cell_line[rid]) $(dfInput.cell_population[rid]), $(dfInput.chrom[rid]); checkpoint retained. Cause: $(sprint(showerror, exception))")
+                    clone = join((dfInput[rid, key] for key in cloneKey_id), " ")
+                    error("Calibration failed for $model, $clone, $(dfInput.chrom[rid]); checkpoint retained. Cause: $(sprint(showerror, exception))")
                 end
                 b = state.completed_rid_mid[rid, mid]
                 status = state.status_rid_mid[rid, mid]
@@ -444,9 +447,9 @@ function calibrateCNAChromosomes(df::AbstractDataFrame; models=calibrationModels
                 chromosomes[rid, Symbol(model, "_calibration_min_p")] = b > 0 ? inv(b + 1) : missing
                 chromosomes[rid, Symbol(model, "_calibrated_outlier")] = ismissing(p_tid[3]) ? missing : p_tid[3] < q
                 row = dfInput[rid, :]
-                push!(scores, (
-                    row_index=rid, model=model, cell_line=row.cell_line,
-                    cell_population=row.cell_population, chrom=row.chrom, total=row.total,
+                push!(scores, (;
+                    row_index=rid, model=model, (key => row[key] for key in cloneKey_id)...,
+                    chrom=row.chrom, total=row.total,
                     expected=chromosomes[rid, Symbol(model, "_expected")],
                     rate_loo=chromosomes[rid, Symbol(model, "_rate_loo")],
                     dispersion_loo=chromosomes[rid, Symbol(model, "_dispersion_loo")],

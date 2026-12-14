@@ -10,83 +10,99 @@ using DataFrames
 
 ## @h1 Specify the analysis =================================
 
+cnaSource = :human                  # :human or :mouse
 _accumulationDataset = (:unique, :subclonal, :ancestral)
-# accumulationNSim = 9_999
-accumulationNSim = 99_999 # this might take ~5mins
+accumulationNSim = 99_999          # Lower for a quicker exploratory run.
 accumulationSeed = 2026
 
 ## @h1 Load or run the conditional tests =====================
 
 # The API logs the cache path and whether it was reused.
 @time accumulationResult_dataset = [
-    CNAAnalysis.loadOrRunPoissonAccumulation(dataset; nSim=accumulationNSim, seed=accumulationSeed)
+    CNAAnalysis.loadOrRunPoissonAccumulation(dataset; source=cnaSource, nSim=accumulationNSim, seed=accumulationSeed)
     for dataset in _accumulationDataset
 ]
 dfAccumulationClones = vcat((result.clones for result in accumulationResult_dataset)...)
 dfAccumulationChromosomes = vcat((result.chromosomes for result in accumulationResult_dataset)...);
+accumulationLineColumn_id = CNABackgrounds.backgroundKeys(:cell_line, dfAccumulationClones)
+accumulationCloneColumn_id = CNABackgrounds.backgroundKeys(:clone, dfAccumulationClones)
+accumulationFigDir = joinpath(CNAAnalysis.projectRoot, "Figures", string(cnaSource), "PoissonAccumulation")
 
 ## @h2 Summarise clone p-values ------------------------------
 
-# Include the population in the label: each p-value belongs to a clone, not a whole cell line.
-
-dfAccumulationPValues = select(dfAccumulationClones, :dataset, :cell_line, :cell_population, :pvalue)
+# Each p-value belongs to a clone, not a whole cell line or treatment group.
+dfAccumulationPValues = select(dfAccumulationClones, :source, :dataset, accumulationCloneColumn_id..., :pvalue)
 
 # Save clone p-values as CSV
-summaryPath = joinpath(CNAAnalysis.projectRoot, "Data", "Results", "PoissonAccumulationSummaries.csv")
+summaryDir = mkpath(joinpath(CNAAnalysis.projectRoot, "Data", "Results", string(cnaSource)))
+summaryPath = joinpath(summaryDir, "PoissonAccumulationSummaries.csv")
 CSV.write(summaryPath, dfAccumulationPValues)
 
 # @h1 Plot results ==========================================
 
 ## @h2 1. Compare clone p-values across cell lines --------------
 
-# Cached test results omit cancer type; use the source metadata without rerunning the tests.
-dfLineTypes = unique(vcat((select(CNAAnalysis.loadCNAData(dataset), :cell_line, :cancer)
-                           for dataset in _accumulationDataset)...))
-allunique(dfLineTypes.cell_line) || error("Conflicting cancer types for a cell line in the selected datasets")
-cancerByLine = Dict(dfLineTypes.cell_line .=> dfLineTypes.cancer)
 figAccumulationPValues = let
-    df = subset(dfAccumulationClones, :dataset => ByRow(in(_accumulationDataset)))
-    # Normal lines first, then alphabetical by cancer type and cell line.
     # Keep clone positions fixed even when a clone was not tested in one dataset.
-    dfLayout = unique(select(df, :cell_line, :cell_population))
-    sort!(dfLayout, [order(:cell_line; by=line -> (cancerByLine[line] != :Normal, cancerByLine[line], line)),
-                     :cell_population])
-    _line = unique(dfLayout.cell_line)
-    label_line = ["$line ($(cancerByLine[line]))" for line in _line]
-    palette_id = Makie.wong_colors()
-    colorByLine = Dict(line => palette_id[mod1(lid, length(palette_id))] for (lid, line) in enumerate(_line))
+    dfLayout = unique(select(dfAccumulationClones, accumulationCloneColumn_id...))
+    cancerByLine = if cnaSource == :human
+        # Cached test results omit cancer type; use the human source metadata.
+        dfLineTypes = unique(vcat((select(CNAAnalysis.loadCNAData(dataset; source=cnaSource), :cell_line, :cancer)
+                                  for dataset in _accumulationDataset)...))
+        allunique(dfLineTypes.cell_line) || error("Conflicting cancer types for a cell line in the selected datasets")
+        Dict(dfLineTypes.cell_line .=> dfLineTypes.cancer)
+    else
+        nothing
+    end
+    if cnaSource == :human
+        # Normal lines first, then alphabetical by cancer type and cell line.
+        sort!(dfLayout, [order(:cell_line; by=line -> (cancerByLine[line] != :Normal, cancerByLine[line], line)),
+                         :cell_population])
+    else
+        sort!(dfLayout, accumulationCloneColumn_id)
+    end
     dfLayout[!, :position] = zeros(nrow(dfLayout))
-    for (lid, group) in enumerate(groupby(dfLayout, :cell_line; sort=false))
+    dfLayout[!, :line_index] = zeros(Int, nrow(dfLayout))
+    lineGroups = groupby(dfLayout, accumulationLineColumn_id; sort=false)
+    label_lid = if cnaSource == :human
+        ["$(first(group.cell_line)) ($(cancerByLine[first(group.cell_line)]))" for group in lineGroups]
+    else
+        ["$(first(group.cell_line)) / $(first(group.treatment))" for group in lineGroups]
+    end
+    _lid = eachindex(label_lid)
+    palette_id = Makie.wong_colors()
+    color_lid = [palette_id[mod1(lid, length(palette_id))] for lid in _lid]
+    for (lid, group) in enumerate(lineGroups)
         n = nrow(group)
         group.position .= lid .+ (0.5 / max(n - 1, 1)) .* ((1:n) .- (n + 1) / 2)
+        group.line_index .= lid
     end
-    leftjoin!(df, dfLayout; on=[:cell_line, :cell_population])
+    df = leftjoin(dfAccumulationClones, dfLayout; on=accumulationCloneColumn_id)
 
     reference = 0.05
     minPower = floor(Int, log10(minimum(skipmissing(df.pvalue); init=reference)))
     nPanels = length(_accumulationDataset)
-    fig = Figure(size=(max(590, 100 + 350 * nPanels), 100 + 56 * length(_line)), fontsize=14)
+    fig = Figure(size=(max(590, 100 + 350 * nPanels), 100 + 56 * length(_lid)), fontsize=14)
+    lineLabel = cnaSource == :human ? "Cell line (cancer type)" : "Cell line / treatment"
     for (did, dataset) in enumerate(_accumulationDataset)
         dfPanel = subset(df, :dataset => ByRow(==(dataset)))
         dfTested = dropmissing(dfPanel, :pvalue)
         ax = Axis(fig[1, did]; title=uppercasefirst(string(dataset)),
                   xscale=log10, xticks=Makie.LogTicks(minPower:0),
-                  yticks=(eachindex(_line), label_line),
-                  yticklabelsvisible=did == 1, ylabel=did == 1 ? "Cell line (cancer type)" : "")
+                  yticks=(_lid, label_lid),
+                  yticklabelsvisible=did == 1, ylabel=did == 1 ? lineLabel : "")
         xlims!(ax, exp10(minPower) / 1.15, 1.15)
-        ylims!(ax, length(_line) + 0.5, 0.5)
+        ylims!(ax, length(_lid) + 0.5, 0.5)
         vlines!(ax, reference; color=:gray40, linestyle=:dash)
         scatter!(ax, dfTested.pvalue, dfTested.position;
-                 color=[(colorByLine[line], 0.75) for line in dfTested.cell_line], markersize=8)
+                 color=[(color_lid[lid], 0.75) for lid in dfTested.line_index], markersize=8)
     end
     Label(fig[2, 1:nPanels], "Two-sided p-value")
     fig
 end
 display(figAccumulationPValues)
 
-figName = "poissonModel_Pvalues.pdf"
-figDir = "Figures"
-# save(joinpath(figDir, figName), figAccumulationPValues)
+# To save: save(joinpath(mkpath(accumulationFigDir), "poissonModel_Pvalues.pdf"), figAccumulationPValues)
 
 ## @h2 2. Compare clone p-value distributions by dataset -----
 
@@ -121,26 +137,23 @@ figAccumulationBoxplot = let
     fig
 end
 display(figAccumulationBoxplot)
-figName = "poissonModel_PvaluesDataset"
-figDir = "Figures"
-# save(joinpath(figDir, figName*".pdf"), figAccumulationBoxplot)
-# save(joinpath(figDir, figName*".svg"), figAccumulationBoxplot)
+# To save: save(joinpath(mkpath(accumulationFigDir), "poissonModel_PvaluesDataset.pdf"), figAccumulationBoxplot)
 
 ## @h2 3. Compare clones within a cell line ---------------------
 
-# Change accumulationOverviewLine and rerun this cell to browse other cell lines.
-accumulationOverviewLine = :RPE1
-_accumulationLine = sort(unique(dfAccumulationClones.cell_line))
+# Replace accumulationOverview with a key from keys(accumulationOverviewGroups) to browse other groups.
+accumulationOverviewGroups = groupby(dfAccumulationClones, accumulationLineColumn_id; sort=true)
+accumulationOverview = first(keys(accumulationOverviewGroups))
 figAccumulationOverview = let
-    dfLine = subset(dfAccumulationClones, :cell_line => ByRow(==(accumulationOverviewLine)))
-    isempty(dfLine) && throw(ArgumentError("No accumulation results for cell line $accumulationOverviewLine"))
+    dfLine = accumulationOverviewGroups[accumulationOverview]
+    lineLabel = join((first(dfLine[!, column]) for column in accumulationLineColumn_id), " / ")
     dfTested = subset(dfLine, :CNA_total => ByRow(>(0)))
     upper = 1.15 * max(maximum(dfTested.chi2; init=0.0),
                        maximum(dfTested.simulated_upper; init=40.0))
     nPanels = length(_accumulationDataset)
     maxClones = maximum(nrow, groupby(dfLine, :dataset))
     fig = Figure(size=(max(680, 400 * nPanels), 200 + 28 * maxClones), fontsize=14)
-    Label(fig[0, 1:nPanels], "$accumulationOverviewLine · Chromosome CNA allocation"; fontsize=20, tellwidth=false)
+    Label(fig[0, 1:nPanels], "$lineLabel · Chromosome CNA allocation"; fontsize=20, tellwidth=false)
 
     for (did, dataset) in enumerate(_accumulationDataset)
         dfPanel = sort!(subset(dfLine, :dataset => ByRow(==(dataset))), :cell_population)
@@ -178,28 +191,24 @@ display(figAccumulationOverview)
 
 ## @h2 4. Inspect one clone's chromosome counts -----------------
 
-dfAccumulationPValues[
-    dfAccumulationPValues.dataset.==:ancestral .&&
-    dfAccumulationPValues.cell_line.==:RPE1
-,:]
-subset(dfAccumulationClones, :cell_line => ByRow(==(:HCC1806)))
-accumulationDetail = (dataset=:ancestral, cellLine=:RPE1, cellPopulation=:B6)
-figAccumulationDetail = let selection = accumulationDetail
-    filters = (:dataset => ByRow(==(selection.dataset)),
-               :cell_line => ByRow(==(selection.cellLine)),
-               :cell_population => ByRow(==(selection.cellPopulation)))
-    dfClone = subset(dfAccumulationClones, filters...)
-    isempty(dfClone) && throw(ArgumentError("No accumulation results for $selection"))
-    clone = only(eachrow(dfClone))
-    dfDetail = subset(dfAccumulationChromosomes, filters...)
-    sort!(dfDetail, order(:chrom; by=chrom -> string(chrom) == "chrX" ? 23 : parse(Int, string(chrom)[4:end])))
+# Replace accumulationDetail with a key from keys(accumulationDetailGroups) to browse other clones.
+accumulationDetailColumn_id = [:dataset; accumulationCloneColumn_id]
+accumulationDetailGroups = groupby(dfAccumulationChromosomes, accumulationDetailColumn_id; sort=true)
+accumulationDetail = first(keys(accumulationDetailGroups))
+figAccumulationDetail = let
+    cloneGroups = groupby(dfAccumulationClones, accumulationDetailColumn_id)
+    clone = only(eachrow(cloneGroups[Tuple(accumulationDetail[column] for column in accumulationDetailColumn_id)]))
+    dfDetail = DataFrame(accumulationDetailGroups[accumulationDetail])
+    chromOrder = Dict(chrom => cid for (cid, chrom) in enumerate(CNAAnalysis.sourceConfig(cnaSource).chromosomes))
+    sort!(dfDetail, order(:chrom; by=chrom -> chromOrder[chrom]))
     _chrom = 1:nrow(dfDetail)
 
     testLabel = clone.CNA_total == 0 ? "not tested (zero total)" :
                 "two-sided p = $(round(clone.pvalue; sigdigits=3))"
     datasetLabel = uppercasefirst(string(clone.dataset))
     fig = Figure(size=(1160, 420), fontsize=14)
-    ax = Axis(fig[1, 1]; title="$datasetLabel · $(clone.cell_line) / $(clone.cell_population)",
+    cloneLabel = join((clone[column] for column in accumulationCloneColumn_id), " / ")
+    ax = Axis(fig[1, 1]; title="$datasetLabel · $cloneLabel",
               subtitle="Total CNAs = $(clone.CNA_total) · $testLabel",
               xlabel="Chromosome", ylabel="CNA count",
               xticks=(_chrom, string.(dfDetail.chrom)), xgridvisible=false)

@@ -3,6 +3,7 @@ module RobustNB2
 using DataFrames
 using Distributions
 
+include("backgroundKeys.jl")
 include("clippingDiagnostics.jl")
 using .CountClipping: clippingDiagnostics
 
@@ -244,11 +245,12 @@ function fitRobustNB2(nCNA_cid, chrSize_cid; c=1.345, dispersionC=2.5,
 end
 
 """
-    robustNB2Background(df; groupColumns=[:cell_line, :cell_population],
+    robustNB2Background(df; groupColumns=backgroundKeys(:clone, df),
                         method=:moments, rateClipping=true,
                         dispersionClipping=true, kwargs...) -> NamedTuple
 
-Fit NB2 backgrounds per `groupColumns`. Returns new `clones`
+Fit NB2 backgrounds per `groupColumns` (line, treatment if present, and population by default).
+Returns new `clones`
 and `chromosomes` DataFrames. Full-fit fields are `robust_rate`, `dispersion`,
 `dispersion_status`, `robust_converged`, `robust_residual`, and `robust_weight`.
 `robust_rate_loo`, `dispersion_loo`, `dispersion_status_loo`, `robust_expected`,
@@ -270,7 +272,7 @@ reference fit's convergence. Log likelihoods are comparable across methods
 on the same clone, but are not goodness-of-fit or outlier tests.
 """
 function robustNB2Background(df::AbstractDataFrame;
-                             groupColumns=[:cell_line, :cell_population], method=:moments,
+                             groupColumns=backgroundKeys(:clone, df), method=:moments,
                              rateClipping=true, dispersionClipping=true,
                              c=1.345, dispersionC=2.5, tol=1e-8,
                              dispersionTol=1e-6, maxiter=200,

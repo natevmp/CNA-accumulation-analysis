@@ -9,45 +9,46 @@ using Distributions: quantile
 
 ## @h1 Select the distribution and fit ======================
 
-cnaModel = :poisson              # :poisson or :nb2
+cnaSource = :human                  # :human or :mouse
+cnaModel = :poisson                # :poisson or :nb2
 modelFit = :clipped                # :clipped or :mle
-cellLineQ = 0.05                      # Two-sided calibrated p-value cutoff (unadjusted).
+cellLineBootstrapped = false        # Use true only with matching completed calibration.
+cellLineQ = 0.05                   # Tail cutoff and full-fit prediction-band coverage.
 
 ## @h1 Assess all three datasets ============================
 
-# Use the same distribution and fit for all datasets. Read completed calibration
-# with the standard settings (1999 replicates, seed 2026); never simulate here.
+# Use the same pooled fit for all datasets, within cell line (human) or cell line and
+# treatment (mouse). Calibrated mode reads matching completed calibration; never simulate here.
 cnaFitting = if modelFit == :clipped
     cnaModel == :nb2 ? :rate_dispersion_clipped : :rate_clipped
 elseif modelFit == :mle
     :joint_mle
 else
-    throw(ArgumentError("cellLineFit must be :clipped or :mle"))
+    throw(ArgumentError("modelFit must be :clipped or :mle"))
 end
 _outlierDataset = (:unique, :subclonal, :ancestral)
-label_outlierDataset = ("Unique", "Subclonal", "Ancestral small")
+label_outlierDataset = ("Unique", "Subclonal", cnaSource == :human ? "Ancestral small" : "Ancestral")
 cellLineResults_outlierDataset = [
-    # CNAAnalysis.analyseCNA(; dataset, model=cellLineModel, fitting=cellLineFitting,
-    #                       bootstrapped=true, q=cellLineQ)
-    CNAAnalysis.analyseCNA(; dataset, model=cnaModel, fitting=cnaFitting,
-                       background=:cell_line, bootstrapped=true, q=cellLineQ)
+    CNAAnalysis.analyseCNA(; source=cnaSource, dataset, model=cnaModel, fitting=cnaFitting,
+                          background=:cell_line, bootstrapped=cellLineBootstrapped, q=cellLineQ)
     for dataset in _outlierDataset
 ];
 
 ## @h1 Count outlier populations by chromosome ===============
 
 # Group all observations, not just outliers, so zero-count chromosomes remain.
+lineColumn_id = CNABackgrounds.backgroundKeys(:cell_line, first(cellLineResults_outlierDataset).chromosomes)
 dfCellLineChromosomes = vcat(
-    (select(result.chromosomes, :cell_line, :cell_population, :dataset, :chrom, :chrom_size,
+    (select(result.chromosomes, lineColumn_id..., :cell_population, :source, :dataset, :chrom, :chrom_size,
             :total, :rate, :dispersion, :outlier, :direction)
      for result in cellLineResults_outlierDataset)...,
 )
-dfCellLineOutliers = combine(groupby(dfCellLineChromosomes, [:cell_line, :dataset, :chrom, :chrom_size])) do dfChrom
+dfCellLineOutliers = combine(groupby(dfCellLineChromosomes, [lineColumn_id; :source; :dataset; :chrom; :chrom_size])) do dfChrom
     flag_rid = coalesce.(dfChrom.outlier, false)
     (; enriched=count(flag_rid .& (dfChrom.direction .== :enriched)),
        depleted=count(flag_rid .& (dfChrom.direction .== :depleted)))
 end
-sort!(dfCellLineOutliers, [:cell_line, :dataset, :chrom_size]);
+sort!(dfCellLineOutliers, [lineColumn_id; :dataset; :chrom_size]);
 
 ## @h1 Build chromosome plots for each cell line =============
 
@@ -83,13 +84,18 @@ function cellLineChromosomeFigures(df, settings; observedCounts)
     fitLabel = settings.fitting == :joint_mle ? "MLE" :
                settings.model == :poisson ? "Rate clipped" : "Rate + dispersion clipped"
     modelLabel = settings.model == :poisson ? "Poisson" : "NB2"
-    figures = Dict{Symbol, Figure}()
-    for dfLine in groupby(df, :cell_line; sort=true)
-        cellLine = first(dfLine.cell_line)
+    decisionLabel = settings.bootstrapped ? "calibrated two-sided p < $(settings.q)" :
+        settings.model == :poisson ? "raw full-fit prediction interval (q = $(settings.q))" :
+        "raw two-sided score < $(settings.q)"
+    groupColumn_id = CNABackgrounds.backgroundKeys(settings.background, df)
+    figures = Dict{NamedTuple, Figure}()
+    for dfLine in groupby(df, groupColumn_id; sort=true)
+        identity = NamedTuple{Tuple(groupColumn_id)}(Tuple(first(dfLine[!, column]) for column in groupColumn_id))
+        lineLabel = join(values(identity), " / ")
         maxFlags = observedCounts ? nothing : max(maximum(dfLine.enriched), maximum(dfLine.depleted))
         nDatasets = length(_outlierDataset)
         fig = Figure(size=(1500, 710), fontsize=14)
-        Label(fig[0, 1], "$cellLine · $modelLabel / $fitLabel · calibrated two-sided p < $(settings.q)";
+        Label(fig[0, 1], "$lineLabel · $(settings.source) · $modelLabel / $fitLabel · $decisionLabel";
               fontsize=20, tellwidth=false)
         Label(fig[1:nDatasets, 0], observedCounts ? "CNA count per population" : "Flagged populations", rotation=π / 2)
         for (did, (dataset, label)) in enumerate(zip(_outlierDataset, label_outlierDataset))
@@ -99,8 +105,9 @@ function cellLineChromosomeFigures(df, settings; observedCounts)
                 xticks=(eachindex(_chrom), tickLabel_chrom), xticklabelsvisible=did == nDatasets,
                 xgridvisible=false)
             xlims!(ax, 0.5, length(_chrom) + 0.5)
+            isempty(dfPanel) && continue
             if observedCounts
-                isempty(dfPanel) || plotCellLineCounts!(ax, dfPanel, position_rid, dfLengths.chrom_size, settings.q)
+                plotCellLineCounts!(ax, dfPanel, position_rid, dfLengths.chrom_size, settings.q)
             else
                 ax.yticks = 0:max(1, cld(maxFlags, 4)):maxFlags
                 barplot!(ax, position_rid .- 0.2, dfPanel.enriched, width=0.38, color=:darkorange)
@@ -108,12 +115,12 @@ function cellLineChromosomeFigures(df, settings; observedCounts)
                 ylims!(ax, 0, max(1.0, 1.1 * maxFlags))
             end
         end
-        Label(fig[nDatasets + 1, 1], "Chromosome and hg38 length (Mb), shortest → longest"; tellwidth=false)
+        Label(fig[nDatasets + 1, 1], "Chromosome and $(settings.assembly) length (Mb), shortest → longest"; tellwidth=false)
         if observedCounts
             Legend(fig[nDatasets + 2, 1],
                    [MarkerElement(color=:black, marker=:circle), MarkerElement(color=:red, marker=:circle),
                     LineElement(color=:dodgerblue), PolyElement(color=(:dodgerblue, 0.18))],
-                   ["Observed count", "Calibrated outlier", "Pooled fitted mean",
+                   ["Observed count", settings.bootstrapped ? "Calibrated outlier" : "Raw outlier", "Pooled fitted mean",
                     "$(round(Int, 100 * (1 - settings.q)))% prediction interval"],
                    orientation=:horizontal, tellwidth=false)
         else
@@ -121,7 +128,7 @@ function cellLineChromosomeFigures(df, settings; observedCounts)
                    [PolyElement(color=:darkorange), PolyElement(color=:steelblue)],
                    ["Enrichment", "Depletion"], orientation=:horizontal, tellwidth=false)
         end
-        figures[cellLine] = fig
+        figures[identity] = fig
     end
     return figures
 end
@@ -130,15 +137,15 @@ end
 
 figOutliersByCellLine = cellLineChromosomeFigures(
     dfCellLineOutliers, first(cellLineResults_outlierDataset).settings; observedCounts=false)
-# To view just one figure in the REPL: display(figOutliersByCellLine[:T47D])
-for cellLine in sort!(collect(keys(figOutliersByCellLine)))
-    display(figOutliersByCellLine[cellLine])
+# Use keys(figOutliersByCellLine) to select a single cell line (and treatment for mouse).
+for identity in sort!(collect(keys(figOutliersByCellLine)); by=values)
+    display(figOutliersByCellLine[identity])
 end
 
 ## @h1 Plot all CNA counts and pooled prediction bands =======
 
 figCountsByCellLine = cellLineChromosomeFigures(
     dfCellLineChromosomes, first(cellLineResults_outlierDataset).settings; observedCounts=true)
-for cellLine in sort!(collect(keys(figCountsByCellLine)))
-    display(figCountsByCellLine[cellLine])
+for identity in sort!(collect(keys(figCountsByCellLine)); by=values)
+    display(figCountsByCellLine[identity])
 end
