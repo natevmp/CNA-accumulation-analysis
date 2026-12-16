@@ -106,9 +106,9 @@ display(figAccumulationPValues)
 
 ## @h2 2. Compare clone p-value distributions by dataset -----
 
-figAccumulationBoxplot = let
-    _dataset = filter(in(_accumulationDataset), [:unique, :subclonal, :ancestral])
-    fig = Figure(size=(600, 400), fontsize=20)
+function accumulationBoxplot(dfClones, _selectedDataset)
+    _dataset = filter(in(_selectedDataset), [:unique, :subclonal, :ancestral])
+    fig = Figure(size=(550, 400), fontsize=20)
     ax = Axis(
         fig[1, 1];
         # xlabel="Dataset",
@@ -120,7 +120,7 @@ figAccumulationBoxplot = let
     )
     hlines!(ax, 0.05; color=:gray40, linestyle=:dash, linewidth=2)
     for (did, dataset) in enumerate(_dataset)
-        dfPanel = subset(dfAccumulationClones, :dataset => ByRow(==(dataset)))
+        dfPanel = subset(dfClones, :dataset => ByRow(==(dataset)))
         p_cid = collect(skipmissing(dfPanel.pvalue))
         isempty(p_cid) && continue
         color = Makie.wong_colors()[did]
@@ -130,14 +130,30 @@ figAccumulationBoxplot = let
         )
         x_cid = did .+ 0.62 .* (rand(length(p_cid)) .- 0.5)
         scatter!(
-            ax, x_cid, p_cid; color=(color, 0.75), markersize=8
+            ax, x_cid, p_cid; color=(color, 0.75), markersize=10
         )
     end
     xlims!(ax, 0.5, length(_dataset) + 0.5)
-    fig
+    return fig
 end
+
+figAccumulationBoxplot = accumulationBoxplot(dfAccumulationClones, _accumulationDataset)
 display(figAccumulationBoxplot)
-# To save: save(joinpath(mkpath(accumulationFigDir), "poissonModel_PvaluesDataset.pdf"), figAccumulationBoxplot)
+# To save:
+
+figName = "poissonModel_PvaluesDataset"
+# save(joinpath(mkpath(accumulationFigDir), figName*".pdf"), figAccumulationBoxplot)
+# save(joinpath(mkpath(accumulationFigDir), figName*".svg"), figAccumulationBoxplot)
+
+## @h2 2b. Compare parental p-value distributions by dataset -
+
+dfAccumulationParents = subset(dfAccumulationClones, :cell_population => ByRow(==(:parent)))
+figParentalBoxplot = accumulationBoxplot(dfAccumulationParents, _accumulationDataset)
+display(figParentalBoxplot)
+
+parentalFigName = "poissonModel_PvaluesDataset_Parental"
+save(joinpath(mkpath(accumulationFigDir), parentalFigName*".pdf"), figParentalBoxplot)
+save(joinpath(mkpath(accumulationFigDir), parentalFigName*".svg"), figParentalBoxplot)
 
 ## @h2 3. Compare clones within a cell line ---------------------
 
@@ -220,3 +236,35 @@ figAccumulationDetail = let
     fig
 end
 display(figAccumulationDetail)
+
+## @h1 Export Poisson and Pearson results for all clones =====
+
+using HypothesisTests: CorrelationTest, pvalue
+
+# Run after setup and analysis settings. Only the simulation count and seed apply here.
+dfPoissonAndPearson = let
+    dfSummary = DataFrame()
+    for (source, config) in pairs(CNAAnalysis.sources), dataset in keys(config.files)
+        accumulation = CNAAnalysis.loadOrRunPoissonAccumulation(dataset; source,
+            nSim=accumulationNSim, seed=accumulationSeed)
+        df = CNAAnalysis.loadCNAData(dataset; source)
+        cloneKey_id = CNABackgrounds.backgroundKeys(:clone, df)
+        dfFits = combine(groupby(df, cloneKey_id; sort=false)) do dfClone
+            # Poisson MLE in CNAs per bp; its goodness-of-fit p-value comes from the conditional test.
+            rate = sum(dfClone.total) / sum(dfClone.chrom_size)
+            test = allequal(dfClone.total) ? nothing : CorrelationTest(dfClone.chrom_size, dfClone.total)
+            (; cancer=hasproperty(dfClone, :cancer) ? first(dfClone.cancer) : missing,
+               poisson_rate=rate,
+               pearson_r=isnothing(test) ? missing : test.r,
+               pearson_pvalue=isnothing(test) ? missing : pvalue(test; tail=:both))
+        end
+        dfClones = select(accumulation.clones, :source, :dataset, cloneKey_id..., :pvalue => :poisson_pvalue)
+        leftjoin!(dfClones, dfFits; on=cloneKey_id)
+        append!(dfSummary, dfClones; cols=:union)
+    end
+    select(dfSummary, :source, :dataset, :cancer, :cell_line, :treatment, :cell_population,
+           :poisson_rate, :poisson_pvalue, :pearson_r, :pearson_pvalue)
+end
+
+poissonAndPearsonPath = joinpath(CNAAnalysis.projectRoot, "Data", "Results", "PoissonAndPearsonSummaries.csv")
+CSV.write(poissonAndPearsonPath, dfPoissonAndPearson)
